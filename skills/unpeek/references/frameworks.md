@@ -1,8 +1,6 @@
-# Framework Integrations & Bundler Setup
+# Framework Integrations and Bundler Setup
 
-unpeek supports automated postbuild scanning and in-memory bundler transforms across Next.js, Vite, Webpack, Rollup, and Vanilla JS.
-
----
+unpeek runs postbuild CLI scanning and bundler-level AST transforms across Next.js, Vite, Webpack, Rspack, Rollup, Esbuild, and Vanilla JS projects.
 
 ## 1. Automatic Framework Detection Matrix
 
@@ -10,22 +8,20 @@ When running `npx unpeek protect` without `--out-dir`, unpeek evaluates package 
 
 | Framework | Detection Criteria | Default Protected Output Directory |
 | :--- | :--- | :--- |
-| **Next.js** | `next` in `package.json` or `.next/` directory | `.next/static/chunks`<br>*(Static Export: `out/_next/static/chunks` or `out`)* |
-| **Vite** | `vite` in `package.json` or `dist/assets/` | `dist/assets` *(falls back to `dist`)* |
-| **Webpack** | `webpack`, `react-scripts`, or `@rspack/core` | `dist` *(falls back to `build`)* |
-| **Vanilla JS** | Fallback scan across candidate folders | First match: `dist`, `build`, or `public` |
-
----
+| **Next.js** | `next` in `package.json` or `.next/` directory | `.next/static/chunks` (Static Export: `out/_next/static/chunks` or `out`) |
+| **Vite** | `vite` in `package.json` or `dist/assets/` | `dist/assets` (falls back to `dist`) |
+| **Webpack** | `webpack`, `react-scripts`, or `@rspack/core` | `dist` (falls back to `build`) |
+| **Vanilla JS** | Fallback scan across candidate folders | First match among `out/_next/static/chunks`, `.next/static/chunks`, `.vercel/output/static/_next/static`, `dist/assets`, `dist`, `build`, or `public` |
 
 ## 2. Next.js Integration
 
-### Client vs. SSR Boundary (Strict Isolation)
-unpeek strictly enforces a client-only protection boundary:
-- **Client Assets**: `.next/static/chunks` and `out/_next/static/chunks` are protected.
-- **Server Assets Excluded**: Directories matching `server`, `ssr`, or `node_modules` are skipped.
-- **Why**: Keeps server-side stack traces clean in Datadog/Sentry, eliminates SSR hydration mismatches, and prevents overhead on Node runtime.
+### Client vs. SSR Boundary
+unpeek restricts protection to browser assets:
+- **Client assets**: `.next/static/chunks` and `out/_next/static/chunks` are protected.
+- **Server assets excluded**: Directories matching `server`, `ssr`, or `node_modules` are skipped.
+- **Reason**: Keeps server stack traces readable in Datadog and Sentry, avoids SSR hydration mismatches, and adds zero overhead on the Node runtime.
 
-### Option A: Zero-Config Postbuild CLI
+### Option A: Postbuild CLI
 Add to `package.json`:
 ```json
 {
@@ -37,18 +33,16 @@ Add to `package.json`:
 ```
 
 ### Static Exports (`output: 'export'`)
-For static exports (`next export` or Next 13.3+ `output: 'export'`), unpeek automatically discovers `out/_next/static/chunks` or `out`. You can also target it explicitly:
+For static exports (`next export` or Next 13.3+ `output: 'export'`), unpeek discovers `out/_next/static/chunks` or `out`. You can also pass `--out-dir` explicitly:
 ```bash
 npx unpeek protect --out-dir out
 ```
 
-### Custom Build Directory (`distDir`) via `unpeek.config.ts`
-When Next.js is configured with a non-default build output directory (e.g. `distDir: 'build'` or `distDir: '.build'`), unpeek automatically parses `next.config.*` for the declaration.
+### Custom Build Directory (`distDir`)
+When Next.js uses a custom output directory (for example `distDir: 'build'`), unpeek reads `distDir` from `next.config.*` automatically. You can also set `distDir` in `unpeek.config.mjs`, `unpeek.config.js`, `unpeek.config.cjs`, or `unpeek.config.json` (`.ts` config files are not loaded):
 
-You can also explicitly define `distDir` in `unpeek.config.ts` or `unpeek.config.js`:
-
-```ts
-// unpeek.config.ts
+```js
+// unpeek.config.mjs
 import { defineConfig } from 'unpeek';
 
 export default defineConfig({
@@ -59,10 +53,9 @@ export default defineConfig({
 });
 ```
 
-This guarantees unpeek locates client chunks under `<distDir>/static/chunks` while keeping `<distDir>/server` and SSR assets strictly untouched.
+### Option B: Next.js >= 16.2 Build Adapter (`unpeek/next` and `unpeek/next/adapter`)
+For Next.js >= 16.2 (including Turbopack), wrap your config with `withUnpeek` from `unpeek/next` (wired automatically by `npx unpeek init`). `withUnpeek` checks the Next.js build `phase` when wrapping a config function (skipping non-production phases like `phase-development-server`), sets `adapterPath` to `unpeek/next/adapter`, passes options through the `RegExp`-safe `UNPEEK_NEXT_OPTIONS` bridge, and injects a deterministic `outputHashSalt` (`VERCEL_DEPLOYMENT_ID` / `VERCEL_GIT_COMMIT_SHA` / `GITHUB_SHA` + profile) in `modifyConfig` so Vercel immutable chunk hashes stay unique across profiles. During `onBuildComplete`, `unpeek/next/adapter` delegates to `createUnpeekNextAdapter`, URL-decodes `outputs.staticFiles` paths (`%28public%29`, `%5Bparam%5D`), falls back to `.vercel/output/static/_next/static` when `.next/static` has no JS bundles, and discovers entry chunks from `.next/build-manifest.json` (`rootMainFiles` and `pages`).
 
-### Option B: Next.js >= 16.2 Build Adapter (`unpeek/next`)
-For Next.js >= 16.2 (including Turbopack), wrap your config with `withUnpeek` from `unpeek/next` (automatically wired by `npx unpeek init`). `withUnpeek` is `phase`-aware when wrapping a Next.js config function (skipping non-production phases like `phase-development-server`), automatically injects a deterministic `outputHashSalt` (`VERCEL_DEPLOYMENT_ID` / `VERCEL_GIT_COMMIT_SHA` / `GITHUB_SHA` + profile) in `modifyConfig` to prevent Vercel immutable chunk hash collisions, uses a `RegExp`-safe `UNPEEK_NEXT_OPTIONS` bridge, URL-decodes `outputs.staticFiles` paths (`%28public%29`, `%5Bparam%5D`), falls back to `.vercel/output/static/_next/static` when `.next/static` is empty, and discovers entry chunks from `.next/build-manifest.json` (`rootMainFiles` & `pages`). `TURBOPACK.push` headers/IDs/module-map keys and `webpackChunk*` headers are selectively exempted while preserving module factory bodies, and async chunks executing before entry shield initialization resolve cleanly in browser/Worker contexts without poisoning.
 ```js
 // next.config.mjs (or CommonJS: const { withUnpeek } = require('unpeek/next');)
 import { withUnpeek } from 'unpeek/next';
@@ -72,10 +65,11 @@ const nextConfig = {};
 
 export default withUnpeek(nextConfig);
 ```
+
 > **Security Note:** `upstreamAdapterPath` / `UNPEEK_UPSTREAM_ADAPTER_PATH` dynamically imports an upstream adapter module at build time. Only set it in trusted project contexts.
 
 ### Option C: `next.config.mjs` with Webpack Plugin (Next.js < 16.2)
-For chunk protection during the compilation lifecycle:
+For chunk protection during Webpack compilation:
 ```js
 // next.config.mjs
 import unpeek from 'unpeek/webpack';
@@ -98,11 +92,9 @@ const nextConfig = {
 export default nextConfig;
 ```
 
----
-
 ## 3. Vite Integration
 
-`unpeek/vite` runs with `enforce: 'post'` and `apply: 'build'` inside `generateBundle` (after Vite's esbuild minification and chunk splitting) and automatically wires `worker.plugins` via `config()` so Web Worker chunks receive worker-safe protection. Non-enumerable `toString()` wrappers on generated source maps prevent `[object Object]` serialization errors.
+`unpeek/vite` sets `enforce: 'post'` and `apply: 'build'`, transforms chunks inside `generateBundle` (after Vite minification and chunk splitting), and wires `worker.plugins` through `config()` so Web Worker chunks receive worker-safe protection.
 
 ### Subpath Import (`unpeek/vite`)
 ```ts
@@ -120,16 +112,16 @@ export default defineConfig({
     }),
   ],
   build: {
-    sourcemap: true, // unpeek will extract maps to .unpeek-maps/
+    sourcemap: true, // unpeek extracts maps when running postbuild or chains maps in bundle
   },
 });
 ```
 
-### Custom Output Directory via `unpeek.config.ts`
-When Vite customizes `build.outDir` or `build.assetsDir`, unpeek detects them automatically from `vite.config.*`, or you can declare them explicitly:
+### Custom Output Directory (`unpeek.config.mjs` / `unpeek.config.json`)
+When Vite sets custom `build.outDir` or `build.assetsDir`, unpeek detects them from `vite.config.*`, or you can declare them in `unpeek.config.mjs`, `unpeek.config.js`, `unpeek.config.cjs`, or `unpeek.config.json`:
 
-```ts
-// unpeek.config.ts
+```js
+// unpeek.config.mjs
 import { defineConfig } from 'unpeek';
 
 export default defineConfig({
@@ -141,14 +133,13 @@ export default defineConfig({
 });
 ```
 
----
+## 4. Webpack and Rspack Integration
 
-## 4. Webpack & Rspack Integration
+### Subpath Import (`unpeek/webpack` and `unpeek/rspack`)
+`unpeek` and all subpaths support ESM `import` and CommonJS `require(...)`. Both `unpeek/webpack` (`webpackPlugin` / `unpeekWebpack`) and `unpeek/rspack` (`rspackPlugin` / `unpeekRspack`) hook into `thisCompilation` -> `processAssets` (`PROCESS_ASSETS_STAGE_OPTIMIZE_INLINE`) to transform emitted client chunks, strip `//# sourceMappingURL=`, and compose `.map` files. Bundler plugins accept `UnpeekPluginOptions` directly (`seed`, `deterrentMode`, `detectHeadless`, `injectRuntimeShield`, `minStringLength`, `aggressive`, `profile`, `tier`, `critical`) and expect full `UnpeekConfig` blocks nested under `options.config`.
 
-### Subpath Import (`unpeek/webpack` & `unpeek/rspack`)
-`unpeek` and all subpaths natively support both ESM `import` and CommonJS `require(...)` (with `default` export for bundler subpaths). Both `unpeek/webpack` and `unpeek/rspack` hook into `thisCompilation` -> `processAssets` (`PROCESS_ASSETS_STAGE_OPTIMIZE_INLINE`) to transform emitted client chunks, strip `//# sourceMappingURL=`, and compose `.map` files accurately. Note that bundler plugins expect `UnpeekConfig` overrides nested under `options.config` (inline top-level `UnpeekConfig` duck-typing was removed in v3.0.0):
 ```js
-// webpack.config.js
+// webpack.config.js (use require('unpeek/rspack') for rspack.config.js)
 const unpeek = require('unpeek/webpack');
 
 module.exports = {
@@ -162,12 +153,25 @@ module.exports = {
 };
 ```
 
----
+```js
+// rspack.config.mjs
+import unpeek from 'unpeek/rspack';
 
-## 5. Rollup, Esbuild & Worker Isolation
+export default {
+  mode: 'production',
+  plugins: [
+    unpeek({
+      deterrentMode: 'passive',
+      seed: 0x42f00d,
+    }),
+  ],
+};
+```
+
+## 5. Rollup, Esbuild, and Worker Isolation
 
 ### Rollup (`unpeek/rollup`)
-`unpeek/rollup` transforms chunks during `renderChunk`, handling Rollup hash-placeholder filenames (`.js`/`.mjs`/`.cjs`) and returning `{ code, map }` cleanly.
+`unpeek/rollup` transforms chunks during `renderChunk`, handling Rollup hash-placeholder filenames (`.js`, `.mjs`, `.cjs`) and returning `{ code, map }`.
 ```js
 // rollup.config.js
 import unpeek from 'unpeek/rollup';
@@ -186,7 +190,7 @@ export default {
 ### Esbuild (`unpeek/esbuild`)
 `unpeek/esbuild` enables `metafile: true` and runs in `build.onEnd`, supporting both in-memory `write: false` (`outputFiles`) and disk `write: true` builds (including `.map` updates).
 ```js
-// build.js
+// build.mjs
 import esbuild from 'esbuild';
 import unpeek from 'unpeek/esbuild';
 
@@ -198,25 +202,23 @@ await esbuild.build({
 });
 ```
 
-### Service Worker, Web Worker Isolation & Glob Filtering
-By default (`target: 'browser'`), `sw.js`, `service-worker.js`, `workbox-*.js`, and `*.worker*.(js|mjs|cjs)` files are excluded from browser chunk scanning to avoid breaking worker registration. Set `target: 'worker'` in `unpeek.config.js` when intentionally protecting standalone worker bundles (the `globalThis`/`self` runtime shield runs safely in `WorkerGlobalScope`).
+### Service Worker, Web Worker Isolation, and Glob Filtering
+Under default `target: 'browser'`, `sw.js`, `service-worker.js`, `workbox-*.js`, and `*.worker*.(js|mjs|cjs)` files are excluded from browser chunk scanning so worker registration stays intact. Set `target: 'worker'` in `unpeek.config.mjs` (or `unpeek.config.js` / `unpeek.config.json`) when protecting standalone worker bundles; the `globalThis` / `self` runtime shield runs in `WorkerGlobalScope`.
 
-Both CLI `scanClientBundles` (`detector.ts`) and `unplugin` (`isExcludedClientAsset`) also evaluate `config.filter.include` and `config.filter.exclude` glob patterns against relative asset paths, pass `originalSourceMap` into `transformJavaScript` for Source Map v3 `/*! @unpeek-critical */` enclave targeting even when bundlers strip comments, and automatically stamp deterministic SHA-256 `debugId` values when generating maps.
-
----
+Both CLI `scanClientBundles` and `unplugin` (`isExcludedClientAsset`) evaluate `config.filter.include` and `config.filter.exclude` glob patterns against relative asset paths, forward `originalSourceMap` into `transformJavaScript` for Source Map v3 `/*! @unpeek-critical */` enclave targeting, and stamp deterministic SHA-256 `debugId` values when generating maps.
 
 ## 6. Subpath Import Reference
 
-| Subpath | Bundler Target |
+| Subpath | Target / Exports |
 | :--- | :--- |
 | `unpeek` | Root API (`protectProject`, `transformJavaScript`, `initProject`, `checkProject`, `symbolicateStackTrace`, `PRESETS`, `defineConfig`, `loadUnpeekConfig`, `UnpeekError`, `isUnpeekError`, types) |
-| `unpeek/config` | Configuration helper (`defineConfig`, `loadUnpeekConfig`) |
+| `unpeek/config` | Configuration helper and config types (`defineConfig`, `loadUnpeekConfig`, `UnpeekTier`, `CriticalConfig`, `UnpeekConfig`) |
 | `unpeek/next` | Next.js >= 16.2 Build Adapter (`withUnpeek`, `createUnpeekNextAdapter`) |
-| `unpeek/next/adapter` | Next.js adapter entry referenced by `adapterPath` |
-| `unpeek/unplugin` | Base Unplugin instance (`unpeekPlugin`, `vitePlugin`, `webpackPlugin`, etc.) |
-| `unpeek/vite` | Dedicated Vite plugin export |
-| `unpeek/webpack` | Dedicated Webpack 5 plugin export |
-| `unpeek/rspack` | Dedicated Rspack plugin export |
-| `unpeek/rollup` | Dedicated Rollup plugin export |
-| `unpeek/esbuild` | Dedicated Esbuild plugin export |
-| `unpeek/browser` | Browser-side client runtime utilities |
+| `unpeek/next/adapter` | Next.js adapter entry referenced by `adapterPath` (`modifyConfig`, `onBuildComplete`) |
+| `unpeek/unplugin` | Base Unplugin instance (`unpeekPlugin`, `vitePlugin`, `webpackPlugin`, `rollupPlugin`, `esbuildPlugin`, `rspackPlugin`) |
+| `unpeek/vite` | Vite plugin (`default` / `unpeekVite`) |
+| `unpeek/webpack` | Webpack 5 plugin (`default` / `unpeekWebpack`) |
+| `unpeek/rspack` | Rspack plugin (`default` / `unpeekRspack`) |
+| `unpeek/rollup` | Rollup plugin (`default` / `unpeekRollup`) |
+| `unpeek/esbuild` | Esbuild plugin (`default` / `unpeekEsbuild`) |
+| `unpeek/browser` | Browser-side transform utilities (`transformJavaScript`) |

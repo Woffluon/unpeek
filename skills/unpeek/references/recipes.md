@@ -1,8 +1,6 @@
-# unpeek Operational Recipes & Troubleshooting
+# unpeek Operational Recipes and Troubleshooting
 
-Practical configurations, troubleshooting guides, and production recipes for common scenarios.
-
----
+Practical configurations, troubleshooting steps, and production recipes for common scenarios.
 
 ## 1. Next.js SSR Hydration Error Prevention
 
@@ -11,11 +9,11 @@ Console errors such as:
 `Text content does not match server-rendered HTML` or `Hydration failed because the initial UI does not match what was rendered on the server`.
 
 ### Root Cause
-Protection was erroneously applied to server-side chunks (`.next/server/`), creating a divergence between server-rendered HTML and client bundle execution.
+Protection was applied to server-side chunks (`.next/server/`), creating a mismatch between server-rendered HTML and client bundle execution.
 
 ### Resolution
-1. **Use Default Postbuild CLI or Next.js >= 16.2 `withUnpeek` (`unpeek/next`)**: unpeek automatically filters out `.next/server/` and processes only `.next/static/chunks/` or `out/_next/static/chunks/`.
-2. **If using `next.config.mjs` on Next.js < 16.2**, ensure the Webpack plugin is guarded by `!isServer` and `!dev`:
+1. **Use the postbuild CLI or Next.js >= 16.2 `withUnpeek` (`unpeek/next`)**: unpeek skips `.next/server/` and processes only `.next/static/chunks/` or `out/_next/static/chunks/`.
+2. **If using `next.config.mjs` on Next.js < 16.2**, guard the Webpack plugin with `!dev && !isServer`:
    ```js
    // next.config.mjs
    import unpeek from 'unpeek/webpack';
@@ -30,19 +28,17 @@ Protection was erroneously applied to server-side chunks (`.next/server/`), crea
    };
    ```
 
----
-
-## 2. Telemetry & APM Integration (Sentry, Datadog)
+## 2. Telemetry and APM Integration (Sentry, Datadog)
 
 ### Requirement
 Detect DevTools tampering without disrupting error reporting or console logs captured by browser APM agents.
 
 ### Recipe: Passive Mode (Default) + CustomEvent Listener
-Passive mode is the default for both CLI `protect` and `unplugin` (use `--gradual` to opt into gradual console muting, or `--detect-headless` to flag headless browser automation):
+Passive mode is the default for CLI `protect` and `unplugin` (use `--gradual` for console muting, or `--detect-headless` to flag headless browser automation):
 ```bash
 npx unpeek protect --passive
 ```
-In your frontend entrypoint (e.g. `src/main.ts` or `app/layout.tsx`), register a telemetry listener:
+In your frontend entrypoint (such as `src/main.ts` or `app/layout.tsx`), attach a telemetry listener:
 ```ts
 if (typeof window !== 'undefined') {
   window.addEventListener('unpeek:tamper', () => {
@@ -62,14 +58,12 @@ if (typeof window !== 'undefined') {
 }
 ```
 
----
-
 ## 3. Deterministic Builds for CI Caching
 
 ### Requirement
-Prevent cache invalidation and ensure reproducible binary outputs across distributed CI runner shards.
+Prevent cache invalidation and produce reproducible outputs across CI runner shards.
 
-### Recipe: Commit-Hash or Timestamp Seed
+### Recipe: Commit-Hash or Run-ID Seed
 Pass `--seed <number>` to fix the pseudo-random generator state:
 
 ```bash
@@ -85,18 +79,16 @@ In GitHub Actions:
 npx unpeek protect --seed ${{ github.run_id }}
 ```
 
----
-
 ## 4. Custom Output Directory Routing
 
 ### Recipe: Monorepos or Non-Standard Output Paths
-If your bundler writes to a customized client folder (e.g. `dist/public`, `build/client`):
+When your bundler writes to a custom client folder (such as `dist/public` or `build/client`):
 
 ```bash
 npx unpeek protect --out-dir build/client
 ```
 
-Or programmatically in `package.json`:
+Or in `package.json`:
 ```json
 {
   "scripts": {
@@ -106,21 +98,17 @@ Or programmatically in `package.json`:
 }
 ```
 
----
-
-## 5. Balancing Obfuscation Strength vs. Bundle Size
+## 5. Balancing Protection Scope and Bundle Size
 
 ### Adjusting String Vault Minimum Length
-The default `--min-string-length` is `4`. Short strings (`"ok"`, `""`, `"id"`) create slight overhead when encrypted:
-- To minimize bundle size on mobile web: `--min-string-length 8` or `--profile minimal` (`Tier 1`, `coldFlow: false`)
-- To encrypt virtually all identifiers: `--min-string-length 3`
+The default `--min-string-length` is `4`. Short strings (`"ok"`, `"id"`) add relative overhead when encrypted:
+- To shrink bundle delta on size-constrained targets: pass `--min-string-length 8` or `--profile minimal` (`Tier 1`, `coldFlow: false`).
+- To cover shorter literals: pass `--min-string-length 3`.
 
----
-
-## 6. Targeting Tier 3 Enclaves (`@unpeek-critical`) & Worker Bundles
+## 6. Targeting Tier 3 Enclaves (`@unpeek-critical`) and Worker Bundles
 
 ### Prioritizing Sensitive Functions for Micro-VM v2
-Annotate critical cold functions with `// @unpeek-critical` (or `/* @unpeek-critical */`) or match them via `critical.include` in `unpeek.config.js` when running `--aggressive` / `--profile strict`. Hot-path functions remain exempt, and `maxFunctionsPerChunk` (default `12`) priority-scores `@unpeek-critical` enclaves (`+1000`), submit/validation/auth/checkout/server-action handlers (`+500`), and multi-statement logic ahead of trivial helpers before compiling into the 44-opcode Micro-VM v2.
+Annotate critical cold functions with `// @unpeek-critical` (or `/* @unpeek-critical */`) or match them via `critical.include` in `unpeek.config.mjs` (or `unpeek.config.js` / `unpeek.config.json`) when running `--aggressive` or `--profile strict`. Hot-path functions remain exempt, and `maxFunctionsPerChunk` (default `12`) priority-scores `@unpeek-critical` enclaves (`+1000`), submit/validation/auth/checkout/server-action handlers (`+500`), and multi-statement logic ahead of trivial helpers before compiling into the 44-opcode Micro-VM v2.
 
 ### Standalone Web Worker Protection
-Service Workers and Web Workers (`sw.js`, `*.worker.js`) are excluded by default under `target: 'browser'` so worker registration stays safe. For dedicated worker builds, set `target: 'worker'` in `unpeek.config.js` (or rely on `unpeek/vite`, which wires `worker.plugins` automatically); the `globalThis`/`self` runtime shield operates cleanly in `WorkerGlobalScope`.
+Service Workers and Web Workers (`sw.js`, `*.worker.js`) are excluded by default under `target: 'browser'` so worker registration stays intact. For dedicated worker builds, set `target: 'worker'` in `unpeek.config.mjs` (or rely on `unpeek/vite`, which wires `worker.plugins` automatically); the `globalThis`/`self` runtime shield runs in `WorkerGlobalScope`.

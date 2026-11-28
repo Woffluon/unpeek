@@ -208,7 +208,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     },
     hero: {
       eyebrow: "CALL-GRAPH AWARE JS PROTECTION",
-      metaRight: "v1.13.0 / MIT / npm",
+      metaRight: "v4.3.0 / MIT / npm",
       headlineTop: "Nothing to peek at.",
       headlineBottom: "Nothing to slow down.",
       subtext:
@@ -246,12 +246,12 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
         "Loops, requestAnimationFrame, Three.js useFrame hooks, and direct component render bodies skip transformation cleanly. Nested async event handlers (onSubmit, handleSave) stay cold and protected.",
       coldTitle: "Cold path & Tier 3 @unpeek-critical enclave",
       coldBody:
-        "Auth checks, billing, API clients, and WebGPU shaders. Tier 2 applies a 92-char zero-escape O(1) vault, >=4-var semi-linear MBA + degree-3 Rivest QNR guards, and an in-place Uint8Array shader vault; Tier 3 / --aggressive adds a 43-opcode Micro-VM v2 and shared <1.2 KB host-coupled WASM KDF.",
+        "Auth checks, billing, API clients, and WebGPU shaders. Tier 2 applies a 92-char zero-escape O(1) vault, >=4-var semi-linear MBA + degree-3 Rivest QNR guards, and an in-place Uint8Array shader vault; Tier 3 / --aggressive adds a 44-opcode Micro-VM v2 and shared <1.2 KB host-coupled WASM KDF.",
       stages: [
         { step: "01", title: "Parse", detail: "Acorn builds an AST for each client chunk. Server output is never opened." },
         { step: "02", title: "Classify", detail: "3-tier graph separates TRUE_HOT_60FPS, SHALLOW_RENDER_COMPONENT, and SERIALIZED_WORKER." },
         { step: "03", title: "Guard", detail: "Cold paths receive >=4-var MBA, Rivest Z_2^32 QNR predicates, and neutral decoy bridges." },
-        { step: "04", title: "Vault & VM", detail: "92-char / 64-bit salted vault + Uint8Array shaders (--aggressive adds 43-op Micro-VM v2 + singleton WASM)." },
+        { step: "04", title: "Vault & VM", detail: "92-char / 64-bit salted vault + Uint8Array shaders (--aggressive adds 44-op Micro-VM v2 + singleton WASM)." },
         { step: "05", title: "Seal", detail: "Order-independent globalThis shield attests integrity; multi-pass maps move to .unpeek-maps/." },
       ],
     },
@@ -280,11 +280,11 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     },
     specSection: {
       title: "What ships, and where it lands.",
-      lead: "Every number below comes from the benchmark suite or the transform pipeline in this repository. Nothing is rounded up for the page.",
+      lead: "Budgets and component details below come from the benchmark harness and transform pipeline in this repository.",
       columns: { metric: "Dimension", value: "Default / --aggressive", where: "Source" },
       rows: [
-        { metric: "Hot-path CPU overhead", value: "under 2% (0% hot loop)", where: "benchmarks/overhead.bench.ts" },
-        { metric: "Gzip bundle delta", value: "+4% to +8% (Tier 1/2)", where: "src/core/protect.ts" },
+        { metric: "Hot-path CPU overhead", value: "< 2% CPU budget (0% hot loop)", where: "benchmarks/overhead.bench.ts" },
+        { metric: "Gzip bundle delta", value: "< 15% Gzip budget (Tier 1/2)", where: "src/core/protect.ts" },
         { metric: "Cold function transform", value: "Rivest MBA + 44-op Micro-VM v2", where: "src/ast" },
         { metric: "Shader & WebGPU vault", value: "in-place re-encrypting Uint8Array", where: "src/ast/string-vault.ts" },
         { metric: "Runtime shield", value: "order-free globalThis + <1.2 KB WASM", where: "src/runtime & wasm-vault.ts" },
@@ -292,8 +292,8 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       ],
     },
     comparisonSection: {
-      title: "Measured against legacy obfuscation.",
-      subtitle: "The tradeoff is not speed against secrecy. It is where the secrecy is spent.",
+      title: "How unpeek compares to whole-bundle obfuscation.",
+      subtitle: "Selective cold-path protection keeps frame loops untouched while hardening business logic.",
       columns: {
         metric: "Dimension",
         unpeek: "unpeek",
@@ -303,14 +303,14 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       rows: [
         {
           metric: "Hot-path CPU",
-          unpeek: "< 2%, 3-tier exempt",
-          legacyObfuscator: "+300% to +850%",
+          unpeek: "< 2% CPU budget (3-tier exempt)",
+          legacyObfuscator: "+300% to +850% (literature range)",
           plainMinifier: "0% baseline",
         },
         {
           metric: "Gzip delta",
-          unpeek: "+4% to +8% (zero-escape)",
-          legacyObfuscator: "+120% to +340%",
+          unpeek: "< 15% Gzip budget (zero-escape)",
+          legacyObfuscator: "+120% to +340% (literature range)",
           plainMinifier: "0% baseline",
         },
         {
@@ -332,9 +332,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
           plainMinifier: "None",
         },
       ],
-      note: "Legacy figures are published ranges for control-flow flattening presets. unpeek figures come from this repository's benchmark run.",
+      note: "Legacy ranges reflect published literature estimates for control-flow flattening presets (not measured in this repository). unpeek values reflect the < 2% CPU and < 15% Gzip budgets enforced by packages/unpeek/benchmarks/overhead.bench.ts.",
       scaleNote:
-        "Both bars share one scale per row: the unpeek bar is the measured figure drawn against the legacy upper bound.",
+        "Both bars share one scale per row: the unpeek bar maps its enforced budget ceiling against the published legacy upper bound.",
       barLabels: { unpeek: "unpeek", legacy: "legacy" },
     },
     docsHeader: {
@@ -366,7 +366,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
             title: "One-Command Initialization (npx unpeek init)",
             body: [
               "Run npx unpeek init at the root of your repository. The CLI inspects your package.json and build configuration to detect Next.js, Vite, Webpack, or Vanilla JS setups.",
-              "It automatically wires a postbuild hook (`unpeek protect`) into your package.json scripts and appends `.unpeek-maps/` to `.gitignore` so extracted source maps are never committed or deployed to public CDNs.",
+              "On Next.js 16.2+ projects, it wraps your `next.config` with the `withUnpeek` Build Adapter from `unpeek/next`. On other frameworks and earlier Next.js releases, it wires a `postbuild` hook (`unpeek protect`) into `package.json`. In all setups, it appends `.unpeek-maps/` to `.gitignore` so extracted source maps stay out of Git and public CDNs.",
             ],
             codeBlocks: [
               {
@@ -375,11 +375,11 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
                 code: `# 1. Initialize in your project root
 npx unpeek init
 
-#   ▛▀▀▜  unpeek 1.12.0
+#   ▛▀▀▜  unpeek 4.3.0
 #   ▙▄▄▟  client bundle protection
 #
 #   PROJECT ──────────────────────────────────────
-#   framework            next
+#   framework            nextjs
 #   postbuild            unpeek protect (added)
 #   vault                .unpeek-maps/ (added)
 #
@@ -400,11 +400,11 @@ npx unpeek init
                 code: `# Run manually or via npm/pnpm postbuild
 npx unpeek protect --seed 482910
 
-#   ▛▀▀▜  unpeek 1.12.0
+#   ▛▀▀▜  unpeek 4.3.0
 #   ▙▄▄▟  client bundle protection
 #
 #   PROJECT ──────────────────────────────────────
-#   framework            next
+#   framework            nextjs
 #   tier                 Tier 2 (recommended: string vault & cold-flow)
 #   shield               passive (detectHeadless: off)
 #   output               .next/static/chunks
@@ -428,15 +428,15 @@ npx unpeek protect --seed 482910
             ],
           },
           {
-            title: "Project Configuration: unpeek.config.ts (defineConfig)",
+            title: "Project Configuration: unpeek.config.mjs (defineConfig)",
             body: [
-              "unpeek operates zero-config by default through automatic framework discovery. For custom hot-path heuristics, fine-grained string vault thresholds, mangler reservations, or private map paths, place an `unpeek.config.ts` (or `.js`, `.mjs`, `.cjs`, `.json`) at the project root.",
-              "Use `defineConfig` imported from `unpeek` for full TypeScript autocomplete, inline schema documentation, and strict type verification:",
+              "unpeek operates zero-config by default through automatic framework discovery. For custom hot-path heuristics, fine-grained string vault thresholds, mangler reservations, or private map paths, place an `unpeek.config.mjs` (or `.js`, `.cjs`, `.json`) at the project root.",
+              "Use `defineConfig` imported from `unpeek` for editor autocomplete and schema verification:",
             ],
             codeBlocks: [
               {
-                label: "unpeek.config.ts: Configuration File & Options",
-                language: "typescript",
+                label: "unpeek.config.mjs: Configuration File & Options",
+                language: "javascript",
                 code: `import { defineConfig } from "unpeek";
 
 export default defineConfig({
@@ -503,7 +503,7 @@ export default defineConfig({
     "postbuild": "unpeek protect"
   },
   "devDependencies": {
-    "unpeek": "^1.12.0"
+    "unpeek": "^4.3.0"
   }
 }`,
               },
@@ -621,8 +621,8 @@ export default {
               "Passing `--aggressive` or `--profile strict` activates Tier 3 enclave defense (priority-scoring `@unpeek-critical` and submit/validation/auth handlers into `maxFunctionsPerChunk`, skipping duplicate `coldFlow` on virtualized bodies) without risking application crashes or violating strict CSP:",
             ],
             bullets: [
-              "`Bytecode Micro-VM v2 (44 Opcodes)`: Pre-VM lowering supports `&&`/`||`/`??`, `?:`, `for`/`while`/`do..while`, `try`/`throw`, `this`, `new`, `obj.arguments`, and closures across an `[8, 400]` AST node window using `OP_TOSTR` template coercion, a `globalThis`-shared singleton `$step` direct-threaded trampoline, inter-block `$f.ac` ratchet, per-`(seed, op)` non-zero semantic handler biases (`1..31`), 32-bit `sym_s[1]` (`expectedStateHash`) verification, dead post-`RET` epilogue pruning, and `_uVm*` pretty-print self-hashing—zero `eval()` or `new Function()`.",
-              "`Singleton Host-Coupled WASM KDF (<1.2 KB)`: Synthesizes a `<512 B` WebAssembly binary with seed-derived 2–3 char polymorphic import/export ABI names and shuffled export order (`deriveWasmAbiNames`) over masked `env.g`/`env.m` host hooks (`gMask`, `pcMask`), compiled once into a shared `globalThis` singleton across split chunks, with a bit-identical non-linear Rivest + S-Box JavaScript fallback when WebAssembly is blocked by CSP.",
+              "`Bytecode Micro-VM v2 (44 Opcodes)`: Pre-VM lowering supports `&&`/`||`/`??`, `?:`, `for`/`while`/`do..while`, `try`/`throw`, `this`, `new`, `obj.arguments`, and closures across an `[8, 400]` AST node window using `OP_TOSTR` template coercion, a `globalThis`-shared singleton `$step` direct-threaded trampoline, inter-block `$f.ac` ratchet, per-`(seed, op)` non-zero semantic handler biases (`1..31`), 32-bit `sym_s[1]` (`expectedStateHash`) verification, dead post-`RET` epilogue pruning, and `_uVm*` pretty-print self-hashing with zero `eval()` or `new Function()`.",
+              "`Singleton Host-Coupled WASM KDF (<1.2 KB)`: Synthesizes a `<512 B` WebAssembly binary with seed-derived 2 to 3 char polymorphic import/export ABI names and shuffled export order (`deriveWasmAbiNames`) over masked `env.g`/`env.m` host hooks (`gMask`, `pcMask`), compiled once into a shared `globalThis` singleton across split chunks, with a bit-identical non-linear Rivest + S-Box JavaScript fallback when WebAssembly is blocked by CSP.",
               "`64-Bit Call-Site Salted Vault`: Replaces sequential counters with 31-bit salts derived via 64-bit mixing (`_uD(stringIndex, callSiteSalt)`), covering literals, interpolated template static quasis, and secret-bearing `RegExp` instances with complete idempotence under React 19 Concurrent Mode and StrictMode.",
             ],
             codeBlocks: [
@@ -632,11 +632,11 @@ export default {
                 code: `# Activate Tier 3 Bytecode Micro-VM v2 & singleton host-coupled WASM KDF
 npx unpeek protect --aggressive --seed 0x7f4a2c
 
-#   ▛▀▀▜  unpeek 1.12.0
+#   ▛▀▀▜  unpeek 4.3.0
 #   ▙▄▄▟  client bundle protection
 #
 #   PROJECT ──────────────────────────────────────
-#   framework            next
+#   framework            nextjs
 #   tier                 Tier 3 (strict / --aggressive: Micro-VM & WASM KDF)
 #   shield               passive (detectHeadless: off)
 #   output               .next/static/chunks
@@ -723,7 +723,7 @@ npx unpeek protect --aggressive --seed 0x7f4a2c
         number: "05",
         title: "CLI Flags & Programmatic API Reference",
         summary:
-          "Complete specification for the unpeek CLI binary, Node.js programmatic functions, and TypeScript interfaces exported from packages/unpeek/src/types.ts.",
+          "Complete specification for the unpeek CLI binary, Node.js programmatic functions, and TypeScript interfaces exported from packages/unpeek/src/config.ts and packages/unpeek/src/core/types.ts.",
         subsections: [
           {
             title: "CLI Commands & Defense Tiers (Tier 1 / Tier 2 / Tier 3)",
@@ -731,13 +731,13 @@ npx unpeek protect --aggressive --seed 0x7f4a2c
               "The `unpeek` binary supports `init`, `protect`, `check`, and `symbolicate` commands across three defense tiers:",
               "Tier 1 (`--profile minimal`): Fast baseline with `coldFlow: false`, `mangler.minLength: 1`, hot-path exemption, and order-independent `globalThis` shield (<2% CPU, <15% Gzip).",
               "Tier 2 (`--profile recommended` / Default): Adds 92-char zero-escape string vault (including interpolated `TemplateLiteral` static quasis and secret-bearing `RegExp` literals), `>=4`-var semi-linear MBA + degree-3 Rivest QNR & Form 4/5 unsigned/affine-inverse MBA guards, and in-place `Uint8Array` shader vaulting.",
-              "Tier 3 (`--profile strict` / `--aggressive`): Targets `@unpeek-critical` enclaves and `critical.include` functions with the 43-opcode Micro-VM v2, shared `<1.2 KB` host-coupled WASM KDF (`deriveWasmAbiNames` polymorphic ABI + shuffled exports `<512 B`), 64-bit call-site salted decoders, cold-path `^`/`|`/`&` affine bitwise MBA (`applyColdBitwiseMba`, max 8/chunk), and CWE-540 path scrubbing.",
+              "Tier 3 (`--profile strict` / `--aggressive`): Targets `@unpeek-critical` enclaves and `critical.include` functions with the 44-opcode Micro-VM v2, shared `<1.2 KB` host-coupled WASM KDF (`deriveWasmAbiNames` polymorphic ABI + shuffled exports `<512 B`), 64-bit call-site salted decoders, cold-path `^`/`|`/`&` affine bitwise MBA (`applyColdBitwiseMba`, max 8/chunk), and CWE-540 path scrubbing.",
             ],
             codeBlocks: [
               {
                 label: "CLI Reference",
                 language: "bash",
-                code: `  ▛▀▀▜  unpeek 3.0.0
+                code: `  ▛▀▀▜  unpeek 4.3.0
   ▙▄▄▟  client bundle protection
 
   Usage:
@@ -764,7 +764,12 @@ npx unpeek protect --aggressive --seed 0x7f4a2c
     -v, --version                  show version
 
   Options (check):
+    --out-dir <dir>                explicit client output directory
+    --private-maps-dir <dir>       vault directory (default: .unpeek-maps)
+    --max-gzip-delta <num>         maximum allowed Gzip delta percentage (default: 15)
     --require-zero-eval            fail on unattributed/injected eval() or new Function() (warns on ES5 Function("return this"), node_modules maps & baseline)
+    --strict-csp                   enforce strict CSP eval gate (aliases --require-zero-eval)
+    --json                         output machine-readable JSON
 
   Tiers:
     Tier 1 (minimal)               call-graph hot-path exemption (<2% CPU, <15% Gzip)
@@ -826,7 +831,7 @@ const summary: ProtectSummary = await protectProject({
             title: "Configuration Schema & Options (UnpeekConfig)",
             body: [
               "The `UnpeekConfig` interface governs build heuristics, string encryption boundaries, symbol mangling rules, and source map storage. Configurations are resolved in hierarchical precedence: CLI flags > programmatic options > discovered config file > preset profile (`PRESETS`).",
-              "Config files are automatically discovered across `unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.cjs`, and `unpeek.config.json` (or `unpeek.config.ts` with TypeScript loaders).",
+              "Config files are automatically discovered across `unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.cjs`, and `unpeek.config.json`.",
             ],
             bullets: [
               "`seed` / `filter`: Set a finite numeric `seed` for deterministic polymorphic output and `filter.include` / `filter.exclude` glob patterns evaluated in both CLI `scanClientBundles` and `unplugin`.",
@@ -840,9 +845,9 @@ const summary: ProtectSummary = await protectProject({
             ],
             codeBlocks: [
               {
-                label: "unpeek.config.ts: Complete Schema Example",
-                language: "typescript",
-                code: `import { defineConfig, type UnpeekConfig } from "unpeek";
+                label: "unpeek.config.mjs: Complete Schema Example",
+                language: "javascript",
+                code: `import { defineConfig } from "unpeek";
 
 export default defineConfig({
   target: "browser",
@@ -988,7 +993,7 @@ unpeek protect --out-dir .next/static/chunks --passive --seed 0x7f4a2c`,
           {
             title: "Threat model",
             body: [
-              "unpeek raises the cost of reading a client bundle. String literals move into 92-char zero-escape or 64-bit call-site salted vaults, local bindings take compact `minLength: 1` polymorphic names, and cold functions receive `>=4`-var Rivest MBA QNR predicates or 43-opcode Micro-VM v2 bytecode compilation under `--aggressive` / `--profile strict`.",
+              "unpeek raises the cost of reading a client bundle. String literals move into 92-char zero-escape or 64-bit call-site salted vaults, local bindings take compact `minLength: 1` polymorphic names, and cold functions receive `>=4`-var Rivest MBA QNR predicates or 44-opcode Micro-VM v2 bytecode compilation under `--aggressive` / `--profile strict`.",
               "It is not a cryptographic boundary. Any code the browser can execute can be executed by anyone who receives it. Treat the output as a deterrent against casual inspection and automated AST solvers, not as a secret store.",
             ],
             bullets: [
@@ -1028,7 +1033,7 @@ unpeek protect --no-shield`,
       command: "npx unpeek init",
       starCta: "Star on GitHub",
       npmCta: "View on npm",
-      note: "No config file. No wrapper. Remove the postbuild line and the next build ships untouched.",
+      note: "Works without a config file; remove the postbuild line (or withUnpeek on Next.js 16.2+) and the next build ships untouched.",
     },
     footer: {
       tagline: "Client-side protection with a frame budget.",
@@ -1054,7 +1059,7 @@ unpeek protect --no-shield`,
     },
     hero: {
       eyebrow: "ÇAĞRI GRAFİĞİ FARKINDALIKLI JS KORUMASI",
-      metaRight: "v1.13.0 / MIT / npm",
+      metaRight: "v4.3.0 / MIT / npm",
       headlineTop: "Bakacak bir şey yok.",
       headlineBottom: "Yavaşlayacak bir şey yok.",
       subtext:
@@ -1092,12 +1097,12 @@ unpeek protect --no-shield`,
         "Döngüler, requestAnimationFrame, Three.js useFrame kancaları ve doğrudan bileşen render gövdeleri dönüşümü sıfır ek yükle atlar. İç içe async olay işleyicileri (onSubmit, handleSave) soğuk korumaya alınır.",
       coldTitle: "Soğuk yol ve Tier 3 @unpeek-critical kalesi",
       coldBody:
-        "Doğrulama, ödeme, API istemcileri ve WebGPU gölgelendiricileri. Tier 2 92 karakterli kaçışsız O(1) kasa, >=4-değişkenli yarı-lineer MBA + derece-3 Rivest QNR koruyucuları ve yerinde şifrelenen Uint8Array shader kasası uygular; Tier 3 / --aggressive ise 43-komutlu Micro-VM v2 ve paylaşımlı <1.2 KB konak-bağlı WASM KDF ekler.",
+        "Doğrulama, ödeme, API istemcileri ve WebGPU gölgelendiricileri. Tier 2 92 karakterli kaçışsız O(1) kasa, >=4-değişkenli yarı-lineer MBA + derece-3 Rivest QNR koruyucuları ve yerinde şifrelenen Uint8Array shader kasası uygular; Tier 3 / --aggressive ise 44-komutlu Micro-VM v2 ve paylaşımlı <1.2 KB konak-bağlı WASM KDF ekler.",
       stages: [
         { step: "01", title: "Ayrıştır", detail: "Acorn her istemci paketi için AST kurar. Sunucu çıktısı hiç açılmaz." },
         { step: "02", title: "Sınıflandır", detail: "3 katmanlı graf TRUE_HOT_60FPS, SHALLOW_RENDER_COMPONENT ve SERIALIZED_WORKER ayırır." },
         { step: "03", title: "Koru", detail: "Soğuk yollar >=4-değişkenli MBA, Rivest Z_2^32 QNR koşulları ve nötr tuzak köprüleri alır." },
-        { step: "04", title: "Kasa & VM", detail: "92-karakter / 64-bit tuzlu kasa + Uint8Array shader kasası (--aggressive: 43-komut Micro-VM v2 + tekil WASM)." },
+        { step: "04", title: "Kasa & VM", detail: "92-karakter / 64-bit tuzlu kasa + Uint8Array shader kasası (--aggressive: 44-komut Micro-VM v2 + tekil WASM)." },
         { step: "05", title: "Mühürle", detail: "Sıra-bağımsız globalThis kalkanı bütünlüğü doğrular; çok geçişli haritalar .unpeek-maps/ içine alınır." },
       ],
     },
@@ -1105,7 +1110,7 @@ unpeek protect --no-shield`,
       title: "Çağrı grafiğini kendiniz çalıştırın.",
       lead: "Aynı kaynak, aynı tohum. Muafiyeti kapatın ve kare hızının nasıl tepki verdiğini görün.",
       codeTitle: "license-guard.ts",
-      codeNote: "Sıcak satırlar yazıldığı gibi kalır.",
+      codeNote: "Paneller: sıcak satırlar yazıldığı gibi kalır.",
       analyze: "Paketi analiz et",
       analyzing: "Taranıyor",
       reset: "Sıfırla",
@@ -1126,11 +1131,11 @@ unpeek protect --no-shield`,
     },
     specSection: {
       title: "Neyin gönderildiği ve nereye indiği.",
-      lead: "Aşağıdaki her değer bu depodaki ölçüm paketinden veya dönüşüm hattından gelir. Sayfa için yukarı yuvarlanmış tek bir sayı yok.",
+      lead: "Aşağıdaki bütçeler ve bileşen ayrıntıları bu depodaki ölçüm koşumundan ve dönüşüm hattından gelir.",
       columns: { metric: "Boyut", value: "Varsayılan / --aggressive", where: "Kaynak" },
       rows: [
-        { metric: "Sıcak yol CPU maliyeti", value: "%2 altında (%0 sıcak döngü)", where: "benchmarks/overhead.bench.ts" },
-        { metric: "Gzip paket artışı", value: "%4 ile %8 arası (Tier 1/2)", where: "src/core/protect.ts" },
+        { metric: "Sıcak yol CPU maliyeti", value: "< %2 CPU bütçesi (%0 sıcak döngü)", where: "benchmarks/overhead.bench.ts" },
+        { metric: "Gzip paket artışı", value: "< %15 Gzip bütçesi (Tier 1/2)", where: "src/core/protect.ts" },
         { metric: "Soğuk fonksiyon dönüşümü", value: "Rivest MBA + 44-komut Micro-VM v2", where: "src/ast" },
         { metric: "Shader & WebGPU kasası", value: "yerinde yeniden şifrelenen Uint8Array", where: "src/ast/string-vault.ts" },
         { metric: "Çalışma zamanı kalkanı", value: "sıra-bağımsız globalThis + <1.2 KB WASM", where: "src/runtime & wasm-vault.ts" },
@@ -1138,8 +1143,8 @@ unpeek protect --no-shield`,
       ],
     },
     comparisonSection: {
-      title: "Eski obfuscation ile ölçülmüş karşılaştırma.",
-      subtitle: "Tradeoff hız ile gizlilik arasında değil. Gizliliğin nerede harcandığında.",
+      title: "unpeek ve tüm paketi dönüştüren gizleyicilerin karşılaştırması.",
+      subtitle: "Seçici soğuk yol koruması, kare döngülerine dokunmadan iş mantığını sertleştirir.",
       columns: {
         metric: "Boyut",
         unpeek: "unpeek",
@@ -1149,14 +1154,14 @@ unpeek protect --no-shield`,
       rows: [
         {
           metric: "Sıcak yol CPU",
-          unpeek: "%2 altı, 3 katman muaf",
-          legacyObfuscator: "%300 ile %850 arası",
+          unpeek: "< %2 CPU bütçesi (3 katman muaf)",
+          legacyObfuscator: "%300 ile %850 arası (literatür aralığı)",
           plainMinifier: "%0 taban",
         },
         {
           metric: "Gzip artışı",
-          unpeek: "%4 ile %8 arası (kaçışsız)",
-          legacyObfuscator: "%120 ile %340 arası",
+          unpeek: "< %15 Gzip bütçesi (kaçışsız)",
+          legacyObfuscator: "%120 ile %340 arası (literatür aralığı)",
           plainMinifier: "%0 taban",
         },
         {
@@ -1178,9 +1183,9 @@ unpeek protect --no-shield`,
           plainMinifier: "Yok",
         },
       ],
-      note: "Eski obfuscator değerleri kontrol akışı düzleştirme profilleri için yayımlanmış aralıklardır. unpeek değerleri bu depodaki ölçüm koşusundan gelir.",
+      note: "Eski gizleyici aralıkları kontrol akışı düzleştirme profilleri için dış literatürde yayımlanan tahminlerdir (bu depoda ölçülmemiştir). unpeek değerleri packages/unpeek/benchmarks/overhead.bench.ts tarafından doğrulanan < %2 CPU ve < %15 Gzip bütçelerini yansıtır.",
       scaleNote:
-        "Her satırda iki çubuk aynı ölçeği paylaşır: unpeek çubuğu, eski obfuscator üst sınırına göre çizilmiş ölçülmüş değerdir.",
+        "Her satırda iki çubuk aynı ölçeği paylaşır: unpeek çubuğu zorunlu bütçe üst sınırını yayımlanan eski gizleyici üst sınırına oranlar.",
       barLabels: { unpeek: "unpeek", legacy: "eski obf." },
     },
     docsHeader: {
@@ -1212,7 +1217,7 @@ unpeek protect --no-shield`,
             title: "Tek Komutla Kurulum (npx unpeek init)",
             body: [
               "Proje kök dizininizde `npx unpeek init` komutunu çalıştırın. CLI aracı `package.json` ve derleme dosyalarınızı inceleyerek Next.js, Vite, Webpack veya Vanilla JS yapısını otomatik tespit eder.",
-              "`package.json` dosyanıza otomatik olarak `\"postbuild\": \"unpeek protect\"` kancasını ekler ve ayrıştırılan source map dosyalarının yanlışlıkla Git'e veya genel CDN'e yüklenmemesi için `.gitignore` dosyasına `.unpeek-maps/` satırını yazar.",
+              "Next.js 16.2+ projelerinde `next.config` dosyasını `unpeek/next` içindeki `withUnpeek` Build Adapter ile sarmalar; diğer framework'lerde ve daha eski Next.js sürümlerinde `package.json` betiklerine `\"postbuild\": \"unpeek protect\"` kancasını ekler. Her iki durumda da ayrıştırılan source map dosyalarının Git'e veya genel CDN'lere yüklenmemesi için `.gitignore` dosyasına `.unpeek-maps/` satırını ekler.",
             ],
             codeBlocks: [
               {
@@ -1221,11 +1226,11 @@ unpeek protect --no-shield`,
                 code: `# 1. Proje kök dizininde başlatın
 npx unpeek init
 
-#   ▛▀▀▜  unpeek 1.12.0
+#   ▛▀▀▜  unpeek 4.3.0
 #   ▙▄▄▟  client bundle protection
 #
 #   PROJECT ──────────────────────────────────────
-#   framework            next
+#   framework            nextjs
 #   postbuild            unpeek protect (added)
 #   vault                .unpeek-maps/ (added)
 #
@@ -1246,11 +1251,11 @@ npx unpeek init
                 code: `# Manuel veya postbuild üzerinden çalıştırma
 npx unpeek protect --seed 482910
 
-#   ▛▀▀▜  unpeek 1.12.0
+#   ▛▀▀▜  unpeek 4.3.0
 #   ▙▄▄▟  client bundle protection
 #
 #   PROJECT ──────────────────────────────────────
-#   framework            next
+#   framework            nextjs
 #   tier                 Tier 2 (recommended: string vault & cold-flow)
 #   shield               passive (detectHeadless: off)
 #   output               .next/static/chunks
@@ -1274,15 +1279,15 @@ npx unpeek protect --seed 482910
             ],
           },
           {
-            title: "Proje Yapılandırması: unpeek.config.ts (defineConfig)",
+            title: "Proje Yapılandırması: unpeek.config.mjs (defineConfig)",
             body: [
-              "unpeek, otomatik çatı tespiti (framework detection) sayesinde varsayılan olarak sıfır yapılandırmayla (zero-config) çalışır. Sıcak yol (hot path) sezgilerini özelleştirmek, metin kasası (string vault) sınırlarını belirlemek veya kaynak haritası (source map) klasörünü yapılandırmak için proje kök dizinine `unpeek.config.ts` (ya da `.js`, `.mjs`, `.cjs`, `.json`) dosyası ekleyebilirsiniz.",
-              "TypeScript otomatik tamamlama (autocomplete) ve tip doğrulaması için `unpeek` paketinden `defineConfig` fonksiyonunu içe aktarın:",
+              "unpeek, otomatik çatı tespiti (framework detection) sayesinde varsayılan olarak sıfır yapılandırmayla (zero-config) çalışır. Sıcak yol (hot path) sezgilerini özelleştirmek, metin kasası (string vault) sınırlarını belirlemek veya kaynak haritası (source map) klasörünü yapılandırmak için proje kök dizinine `unpeek.config.mjs` (ya da `.js`, `.cjs`, `.json`) dosyası ekleyebilirsiniz.",
+              "Düzenleyicide otomatik tamamlama ve şema doğrulaması için `unpeek` paketinden `defineConfig` fonksiyonunu içe aktarın:",
             ],
             codeBlocks: [
               {
-                label: "unpeek.config.ts: Yapılandırma Dosyası & Seçenekleri",
-                language: "typescript",
+                label: "unpeek.config.mjs: Yapılandırma Dosyası & Seçenekleri",
+                language: "javascript",
                 code: `import { defineConfig } from "unpeek";
 
 export default defineConfig({
@@ -1336,7 +1341,7 @@ export default defineConfig({
             title: "Next.js (App Router & Pages Router)",
             body: [
               "Next.js projelerinde unpeek yalnızca `.next/static/chunks` dizinini hedef alır (`.next/static` boşsa `.vercel/output/static/_next/static` yoluna geçer, `.next/build-manifest.json` girişlerini okur ve `globalThis.TURBOPACK.push` başlıklarını seçici olarak muaf tutup modül fabrika gövdelerini korur), `.next/server` klasörüne kesinlikle dokunmaz. Tarayıcı ve Worker bağlamlarında asenkron yüklenen parçalar giriş kalkanından önce çalışsa bile zehirlenmeden düzgün çözülür.",
-              "Hem `postbuild` CLI kullanımı hem de `unpeek/next` Build Adapter (`withUnpeek` / `createUnpeekNextAdapter` — üretim derlemelerinde Vercel değişmez chunk hash çakışmalarını önlemek için deterministik `outputHashSalt` enjekte eder) tam desteklenir.",
+              "Hem `postbuild` CLI kullanımı hem de `unpeek/next` Build Adapter (`withUnpeek` / `createUnpeekNextAdapter`: üretim derlemelerinde Vercel değişmez chunk hash çakışmalarını önlemek için deterministik `outputHashSalt` enjekte eder) tam desteklenir.",
             ],
             codeBlocks: [
               {
@@ -1349,7 +1354,7 @@ export default defineConfig({
     "postbuild": "unpeek protect"
   },
   "devDependencies": {
-    "unpeek": "^1.12.0"
+    "unpeek": "^4.3.0"
   }
 }`,
               },
@@ -1468,7 +1473,7 @@ export default {
             ],
             bullets: [
               "`Bytecode Micro-VM v2 (44 Komut)`: Pre-VM düşürmesiyle `&&`/`||`/`??`, `?:`, `for`/`while`/`do..while`, `try`/`throw`, `this`, `new`, `obj.arguments` ve kapanışları `[8, 400]` AST düğüm penceresinde `OP_TOSTR` şablon zorlaması, `globalThis` üzerinde paylaşılan tekil `$step` trambolini, bloklar arası `$f.ac` çarkı, `(seed, op)` başına sıfır-olmayan semantik handler sapmaları (`1..31`), 32-bit `sym_s[1]` (`expectedStateHash`) doğrulaması, ölü post-`RET` epilog budaması ve `_uVm*` formatlama öz-karmasıyla çalıştırır (`eval()` veya `new Function()` yok).",
-              "`Tekil Konak-Bağlı WASM KDF (<1.2 KB)`: Maskeli `env.g`/`env.m` konak kancaları (`gMask`, `pcMask`) üzerinde tohumdan türetilmiş 2–3 karakterli polimorfik içe/dışa aktarım ABI adları ve karıştırılmış export sırasıyla (`deriveWasmAbiNames`) `<512 B` boyutunda WebAssembly ikilisi sentezler ve ayrık parçalar arasında tek bir `globalThis` yuvasında paylaşır; CSP WebAssembly'i engellerse bit-özdeş non-lineer Rivest + S-Box JavaScript yedeğine geçer.",
+              "`Tekil Konak-Bağlı WASM KDF (<1.2 KB)`: Maskeli `env.g`/`env.m` konak kancaları (`gMask`, `pcMask`) üzerinde tohumdan türetilmiş 2 ile 3 karakterli polimorfik içe/dışa aktarım ABI adları ve karıştırılmış export sırasıyla (`deriveWasmAbiNames`) `<512 B` boyutunda WebAssembly ikilisi sentezler ve ayrık parçalar arasında tek bir `globalThis` yuvasında paylaşır; CSP WebAssembly'i engellerse bit-özdeş non-lineer Rivest + S-Box JavaScript yedeğine geçer.",
               "`64-Bit Çağrı-Noktası Tuzlu Kasa`: Sıralı sayaçlar yerine 64-bit karıştırmadan türetilen 31-bit tuzlar (`_uD(stringIndex, callSiteSalt)`) kullanarak metin sabitlerini, enterpolasyonlu şablon parçalarını ve sır taşıyan `RegExp` değişmezlerini React 19 Eşzamanlı Mod ve StrictMode altında tam idempotent çözer.",
             ],
             codeBlocks: [
@@ -1478,11 +1483,11 @@ export default {
                 code: `# Tier 3 Bytecode Micro-VM v2 & tekil konak-bağlı WASM KDF'i etkinleştirin
 npx unpeek protect --aggressive --seed 0x7f4a2c
 
-#   ▛▀▀▜  unpeek 1.12.0
+#   ▛▀▀▜  unpeek 4.3.0
 #   ▙▄▄▟  client bundle protection
 #
 #   PROJECT ──────────────────────────────────────
-#   framework            next
+#   framework            nextjs
 #   tier                 Tier 3 (strict / --aggressive: Micro-VM & WASM KDF)
 #   shield               passive (detectHeadless: off)
 #   output               .next/static/chunks
@@ -1569,7 +1574,7 @@ npx unpeek protect --aggressive --seed 0x7f4a2c
         number: "05",
         title: "CLI Bayrakları & Programatik API Referansı",
         summary:
-          "unpeek CLI ikili dosyası, Node.js programatik fonksiyonları ve packages/unpeek/src/types.ts içinden dışa aktarılan TypeScript arayüzlerinin tam referansı.",
+          "unpeek CLI ikili dosyası, Node.js programatik fonksiyonları ve packages/unpeek/src/config.ts ile packages/unpeek/src/core/types.ts içinden dışa aktarılan TypeScript arayüzlerinin tam referansı.",
         subsections: [
           {
             title: "CLI Komutları & Savunma Kademeleri (Tier 1 / Tier 2 / Tier 3)",
@@ -1577,13 +1582,13 @@ npx unpeek protect --aggressive --seed 0x7f4a2c
               "`unpeek` komut satırı aracı `init`, `protect`, `check` ve `symbolicate` komutlarını üç savunma kademesiyle sunar:",
               "Tier 1 (`--profile minimal`): `coldFlow: false`, `mangler.minLength: 1`, sıcak yol muafiyeti ve sıra-bağımsız `globalThis` kalkanıyla hızlı temel koruma (<%2 CPU, <%15 Gzip).",
               "Tier 2 (`--profile recommended` / Varsayılan): 92-karakter kaçışsız metin kasası (enterpolasyonlu `TemplateLiteral` statik parçaları ve sır taşıyan `RegExp` değişmezleri dahil), `>=4`-değişkenli yarı-lineer MBA + derece-3 Rivest QNR ile Form 4/5 işaretsiz/afin ters MBA koruması ve yerinde `Uint8Array` shader kasası ekler.",
-              "Tier 3 (`--profile strict` / `--aggressive`): `@unpeek-critical` kalelerini ve `critical.include` desenlerini 43-komutlu Micro-VM v2, paylaşımlı `<1.2 KB` konak-bağlı WASM KDF (`deriveWasmAbiNames` polimorfik ABI + karıştırılmış export sırası `<512 B`), 64-bit çağrı-noktası tuzlu kasa, soğuk-yol `^`/`|`/`&` afin bit düzeyinde MBA (`applyColdBitwiseMba`, en fazla 8/parça) ve CWE-540 yol temizliğiyle korur.",
+              "Tier 3 (`--profile strict` / `--aggressive`): `@unpeek-critical` kalelerini ve `critical.include` desenlerini 44-komutlu Micro-VM v2, paylaşımlı `<1.2 KB` konak-bağlı WASM KDF (`deriveWasmAbiNames` polimorfik ABI + karıştırılmış export sırası `<512 B`), 64-bit çağrı-noktası tuzlu kasa, soğuk-yol `^`/`|`/`&` afin bit düzeyinde MBA (`applyColdBitwiseMba`, en fazla 8/parça) ve CWE-540 yol temizliğiyle korur.",
             ],
             codeBlocks: [
               {
                 label: "CLI Referansı",
                 language: "bash",
-                code: `  ▛▀▀▜  unpeek 3.0.0
+                code: `  ▛▀▀▜  unpeek 4.3.0
   ▙▄▄▟  client bundle protection
 
   Usage:
@@ -1610,7 +1615,12 @@ npx unpeek protect --aggressive --seed 0x7f4a2c
     -v, --version                  show version
 
   Options (check):
+    --out-dir <dir>                explicit client output directory
+    --private-maps-dir <dir>       vault directory (default: .unpeek-maps)
+    --max-gzip-delta <num>         maximum allowed Gzip delta percentage (default: 15)
     --require-zero-eval            fail on unattributed/injected eval() or new Function() (warns on ES5 Function("return this"), node_modules maps & baseline)
+    --strict-csp                   enforce strict CSP eval gate (aliases --require-zero-eval)
+    --json                         output machine-readable JSON
 
   Tiers:
     Tier 1 (minimal)               call-graph hot-path exemption (<2% CPU, <15% Gzip)
@@ -1672,7 +1682,7 @@ const summary: ProtectSummary = await protectProject({
             title: "Yapılandırma Şeması & Seçenekleri (UnpeekConfig)",
             body: [
               "`UnpeekConfig` arayüzü; sıcak yol (hot-path) sezgileri, metin kasası (string vault) sınırları, sembol karmaşıklaştırma (mangler) kuralları ve kaynak haritası (source map) depolamasını yönetir. Ayarlar hiyerarşik öncelik sırasına göre çözümlenir: CLI bayrakları > programatik seçenekler > keşfedilen yapılandırma dosyası > hazır profil (`PRESETS`).",
-              "Yapılandırma dosyaları `unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.cjs` ve `unpeek.config.json` (veya TypeScript yükleyicileriyle `unpeek.config.ts`) isimleriyle proje kökünde otomatik olarak aranır.",
+              "Yapılandırma dosyaları `unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.cjs` ve `unpeek.config.json` isimleriyle proje kökünde otomatik olarak aranır.",
             ],
             bullets: [
               "`seed` / `filter`: Deterministik polimorfik çıktı için sonlu sayısal `seed` ve hem CLI `scanClientBundles` hem `unplugin` içinde değerlendirilen `filter.include` / `filter.exclude` glob desenlerini belirler.",
@@ -1686,9 +1696,9 @@ const summary: ProtectSummary = await protectProject({
             ],
             codeBlocks: [
               {
-                label: "unpeek.config.ts: Eksiksiz Şema Örneği",
-                language: "typescript",
-                code: `import { defineConfig, type UnpeekConfig } from "unpeek";
+                label: "unpeek.config.mjs: Eksiksiz Şema Örneği",
+                language: "javascript",
+                code: `import { defineConfig } from "unpeek";
 
 export default defineConfig({
   target: "browser",
@@ -1834,7 +1844,7 @@ unpeek protect --out-dir .next/static/chunks --passive --seed 0x7f4a2c`,
           {
             title: "Tehdit modeli",
             body: [
-              "unpeek istemci paketini okumanın maliyetini yükseltir. String sabitleri 92-karakter kaçışsız veya 64-bit çağrı-noktası tuzlu kasalara taşınır, yerel bağlar `minLength: 1` kompakt polimorfik adlar alır ve soğuk fonksiyonlar `>=4`-değişkenli Rivest MBA QNR koruyucuları veya `--aggressive` / `--profile strict` ile 43-komutlu Micro-VM v2 baytkod derlemesi kazanır.",
+              "unpeek istemci paketini okumanın maliyetini yükseltir. String sabitleri 92-karakter kaçışsız veya 64-bit çağrı-noktası tuzlu kasalara taşınır, yerel bağlar `minLength: 1` kompakt polimorfik adlar alır ve soğuk fonksiyonlar `>=4`-değişkenli Rivest MBA QNR koruyucuları veya `--aggressive` / `--profile strict` ile 44-komutlu Micro-VM v2 baytkod derlemesi kazanır.",
               "Bu bir kriptografik sınır değildir. Tarayıcının çalıştırabildiği her kodu, onu teslim alan herkes çalıştırabilir. Çıktıyı gizli bilgi kasası değil, meraklı gözle bakmaya ve otomatik AST çözücülere karşı caydırıcı olarak değerlendirin.",
             ],
             bullets: [
@@ -1874,7 +1884,7 @@ unpeek protect --no-shield`,
       command: "npx unpeek init",
       starCta: "GitHub'da yıldızla",
       npmCta: "npm'de görüntüle",
-      note: "Config dosyası yok. Sarmalayıcı yok. Postbuild satırını silin, sonraki derleme dokunulmamış çıkar.",
+      note: "Yapılandırma dosyası gerektirmez; postbuild satırını (veya Next.js 16.2+ üzerinde withUnpeek sarmalayıcısını) kaldırdığınızda sonraki derleme dokunulmadan çıkar.",
     },
     footer: {
       tagline: "Kare bütçesi olan istemci taraflı koruma.",

@@ -1,12 +1,12 @@
 # Migrating to unpeek v3.0.0
 
-This guide covers breaking changes in `unpeek` v3.0.0 and how to update your configuration, bundler plugins, and programmatic imports.
+This guide covers the breaking changes introduced in `unpeek` v3.0.0 and notes how those APIs stand in the current v4.x release (`4.3.0`).
 
 ## Breaking Changes
 
 ### 1. Removed `./ast` and `./runtime` Subpath Exports
 
-The `unpeek/ast` and `unpeek/runtime` subpaths have been removed from `package.json` `exports`.
+The `unpeek/ast` and `unpeek/runtime` subpaths were removed from `package.json` `exports`.
 
 **Before (v2.x):**
 ```ts
@@ -14,7 +14,7 @@ import { transformJavaScript } from 'unpeek/ast';
 import type { DeterrentMode, ShieldConfig } from 'unpeek/runtime';
 ```
 
-**After (v3.0.0):**
+**After (v3.0.0+):**
 ```ts
 import {
   transformJavaScript,
@@ -27,7 +27,7 @@ import {
 
 ### 2. Removed Internal Helpers from `unpeek/config`
 
-Internal configuration resolution helpers are no longer exported from `unpeek/config`:
+Internal configuration helpers are no longer exported from `unpeek/config`:
 - `DEFAULT_CONFIG`
 - `normalizeConfig`
 - `mergeUnpeekConfig`
@@ -35,7 +35,7 @@ Internal configuration resolution helpers are no longer exported from `unpeek/co
 - `resolveUnpeekConfigSync`
 - `CONFIG_CANDIDATES`
 
-**After (v3.0.0):**
+**After (v3.0.0+):**
 Use `defineConfig`, `loadUnpeekConfig`, and `PRESETS` (`'minimal' | 'recommended' | 'strict'`):
 ```ts
 import { PRESETS, defineConfig, loadUnpeekConfig } from 'unpeek';
@@ -49,7 +49,7 @@ export default defineConfig({
 
 ### 3. Removed Internal Helpers from `runtime`
 
-`deriveWindowKeySymbol` and `deriveIntegrityFnName` are no longer exported. Subscribe to tamper telemetry via the standard DOM event:
+`deriveWindowKeySymbol` and `deriveIntegrityFnName` are no longer exported. Subscribe to tamper telemetry via the DOM event:
 ```ts
 window.addEventListener('unpeek:tamper', (event) => {
   // Handle tamper telemetry
@@ -69,7 +69,7 @@ export default {
 };
 ```
 
-**After (v3.0.0):**
+**After (v3.0.0+):**
 ```ts
 import unpeek from 'unpeek/vite';
 
@@ -87,21 +87,21 @@ export default {
 
 ### 5. Narrowed `ProtectSummary.tier` and `InitResult.framework`
 
-- `ProtectSummary.tier` is now narrowed to `'Tier 1' | 'Tier 2' | undefined`.
-- `InitResult.framework` is now typed as `UnpeekFramework | undefined` (`'nextjs' | 'vite' | 'webpack' | 'vanilla'`).
+- In v3.0.0, `ProtectSummary.tier` was narrowed to `'Tier 1' | 'Tier 2' | undefined` (and in v4.x it includes `'Tier 3'`: `'Tier 1' | 'Tier 2' | 'Tier 3' | undefined`).
+- `InitResult.framework` is typed as `UnpeekFramework | undefined` (`'nextjs' | 'vite' | 'webpack' | 'vanilla'`).
 
-If your code compared `summary.tier` or `initResult.framework` against arbitrary strings, update the type guards accordingly.
+If your code compared `summary.tier` or `initResult.framework` against arbitrary strings, update your type guards accordingly.
 
-## New Capabilities in v3.0.0
+## Capabilities Added in v3.0.0+
 
 - **CLI Commands & Flags**:
-  - `unpeek check` — read-only CI gate for leaked `.map` files, `sourceMappingURL` comments, missing ignore entries, Gzip budget, and `eval()`/`new Function()` usage.
-  - `unpeek symbolicate` — resolve production stack traces locally using `.unpeek-maps/`.
+  - `unpeek check`: read-only CI gate for leaked `.map` files, `sourceMappingURL` comments, missing ignore entries, Gzip budget, `eval()`/`new Function()` usage (`--require-zero-eval`, `--strict-csp`), `debugId` mismatches, `'plaintext-secret'` AST findings, and machine-readable `--json` output.
+  - `unpeek symbolicate`: resolve production stack traces locally using `.unpeek-maps/` (`--maps-dir`, `--trace`, `--file`).
   - `--profile <minimal|recommended|strict>`, `--dry-run`, `--max-gzip-delta <percent>`.
 - **Programmatic API**:
-  - `PRESETS`, `defineConfig<const T>`, `isUnpeekError`, `checkProject`, `symbolicateStackTrace`.
+  - `PRESETS`, `defineConfig<const T>`, `isUnpeekError`, `checkProject` (including `strictCsp` and `failOnPlaintextSecrets`), and `symbolicateStackTrace`.
   - `UnpeekDiagnostic` on `ProtectSummary.diagnostics`, `TransformResult.skippedReason`.
   - `scrubPaths` option and `vault.fragmented` / `vault.fragmentCount`.
 - **Adapters & Exports**:
-  - `unpeek/rspack` adapter and `unpeek/package.json` export.
-  - Next.js 16 `phase`-aware `withUnpeek` (skips non-production phases when wrapping a config function) and `RegExp`-safe `UNPEEK_NEXT_OPTIONS` bridge.
+  - `unpeek/rspack`, `unpeek/next/adapter`, and `unpeek/package.json` subpath exports.
+  - Next.js >= 16.2 Build Adapter integration (`withUnpeek` / `createUnpeekNextAdapter`, `phase`-aware when wrapping a config function, and `RegExp`-safe `UNPEEK_NEXT_OPTIONS` bridge).

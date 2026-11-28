@@ -1,25 +1,23 @@
-# Source Map Isolation & Production Security
+# Source Map Isolation and Production Security
 
-Deploying production `.map` files publicly allows attackers to reconstruct 100% of your original TypeScript and JSX source code in browser DevTools. unpeek physically isolates source maps while keeping error tracking operational.
+Publishing production `.map` files lets anyone reconstruct your original TypeScript and JSX source code in browser DevTools. unpeek isolates source maps in a private directory while keeping error tracking operational.
 
----
+## 1. Vaulting, Multi-Pass Composition, and `debugId`
 
-## 1. Vaulting, Multi-Pass Composition & `debugId`
+When `protectProject()` (or `npx unpeek protect`) runs:
 
-When unpeek protects a project (`protectProject` / `unpeek protect`):
+1. **Path safety validation**: `relocateSourceMaps()` checks that `privateMapsDir` (`vaultDir`, default `.unpeek-maps`) does not traverse outside `cwd` (`ERR_SECURITY_PATH_TRAVERSAL`) and does not sit inside `outDir` or public directories (`public`, `static`, `assets`).
+2. **Physical relocation**: Walking `outDir` (skipping `node_modules`, `.unpeek-maps`, and `.next/server` or `.next/ssr`), all `.map` files are moved into `.unpeek-maps/` (or `--private-maps-dir`) while mirroring subdirectory structure (for example `dist/assets/chunk.js.map` -> `.unpeek-maps/assets/chunk.js.map`). With `--no-maps` (`keepPrivateMaps: false`), `.map` files are deleted instead. When `dryRun` or `maxGzipDelta` is specified, disk moves wait until after the Gzip budget check passes (`deferVaultWrites`).
+3. **Comment stripping and `debugId` extraction**: `stripSourceMapComments()` removes `//# sourceMappingURL=...` and `/*# sourceMappingURL=... */` from client JS files while preserving any existing `debugId`.
+4. **Multi-pass $M_1 \circ M_2$ composition and ECMA-426 `.sections`**: `protectProject()` reads the pre-protection map (`readOriginalSourceMapForFile`), flattens ECMA-426 `.sections` index maps (`flattenSourceMapSections`), shifts lines for any injected shield preamble (`shiftSourceMapLines`), and composes the bundler's $M_1$ map with unpeek's $M_2$ compact codegen map (`chainSourceMaps`).
+5. **Deterministic SHA-256 `debugId` sync**: When an input `debugId` is present, or when `keepPrivateMaps` is enabled for a transformed chunk with a map, `protectProject()` (and `unplugin`) computes a deterministic SHA-256 UUIDv4 `debugId` (`computeDeterministicDebugId`), writes `//# debugId=<id>` at the bundle footer (`replaceOrAppendDebugId`), and updates `composedMap.debugId` in the vaulted `.map` file. `unpeek check` verifies this match via the `debugid-mismatch` rule.
+6. **Source Map v3 critical targeting**: Passing `originalSourceMap` into `transformJavaScript()` lets `sourcemap-critical.ts` resolve `/*! @unpeek-critical */` annotations and `critical.include` names via VLQ mappings even when bundlers strip comments or rename functions.
+7. **Ignore file updates and manifest**: When files are moved (`movedMapsCount > 0`), `relocateSourceMaps()` appends the vault entry to existing `.gitignore`, `.dockerignore`, and `.npmignore` files across `findMonorepoRoots(cwd)` (and sets `dockerIgnoreMissing` if `.dockerignore` is absent or omits `.unpeek-maps/`). `protectProject()` also writes `.unpeek-maps/manifest.json` with byte/Gzip metrics and `preExistingEvalFiles` baseline hits.
+8. **Local symbolication**: `symbolicateStackTrace()` resolves stack frames asynchronously against `.unpeek-maps/`, URL-decoding App Router segments (`%28public%29` -> `(public)`, `%5Bparam%5D` -> `[param]`) and normalizing Windows `\` separators.
 
-1. **Physical Relocation**: All `.js.map` and `.mjs.map` files in the client output folder are moved into `.unpeek-maps/` (or `--private-maps-dir`).
-2. **Multi-Pass $M_1 \circ M_2$ Composition & ECMA-426 `.sections`**: `vlq.ts` automatically flattens ECMA-426 `.sections` index maps, shifts lines for any injected preamble (`shiftSourceMapLines`), and composes the bundler's $M_1$ map with unpeek's $M_2$ compact codegen map (`chainSourceMaps`) so line/column mappings stay exact.
-3. **Automatic Deterministic SHA-256 `debugId` Sync**: Whenever `keepPrivateMaps: true` (default) or `unplugin` emits a composed source map, `unpeek` automatically stamps an identical deterministic SHA-256 UUIDv4 `debugId` onto both the protected JS bundle footer and the vaulted `.map` file—even if the input build lacked a `debugId` (verified by `unpeek check` via the `debugid-mismatch` rule).
-4. **Source Map v3 Critical Targeting**: When bundlers minify or strip inline comments, `protectProject` and `unplugin` pass the pre-protection Source Map v3 into the AST pipeline (`sourcemap-critical.ts`) so `/*! @unpeek-critical */` annotations and `critical.include` names resolve back to compiled functions.
-5. **Comment Stripping & Path Decoding**: Public `.js` bundles have `//# sourceMappingURL=...` stripped. `symbolicateStackTrace` decodes URL-encoded App Router segments (`%28public%29` -> `(public)`, `%5Bparam%5D` -> `[param]`) and Windows `\` paths.
-6. **Directory Mirroring**: Subdirectory structures (e.g., `dist/assets/chunk.js.map`) are mirrored inside `.unpeek-maps/assets/chunk.js.map`.
+## 2. CI/CD Sentry and Datadog Upload Workflow
 
----
-
-## 2. CI/CD Sentry & Datadog Upload Workflow
-
-Keep your production deployments hardened while maintaining full stack trace de-minification in your error monitoring tools.
+Keep production deployments protected while retaining full stack trace symbolication in your error monitoring tool.
 
 ### Sentry Upload Example (GitHub Actions)
 ```yaml
@@ -56,7 +54,7 @@ jobs:
       - name: Deploy Client Assets
         run: |
           # Deploy ONLY public output folder (e.g. dist/ or .next/)
-          # .unpeek-maps/ is strictly excluded from deployment artifacts
+          # .unpeek-maps/ is excluded from deployment artifacts
           pnpm run deploy:production
 ```
 
@@ -69,29 +67,25 @@ datadog-ci sourcemaps upload .unpeek-maps/ \
   --minified-path-prefix https://myapp.com/assets/
 ```
 
----
-
-## 3. Git & Container Security Rules
+## 3. Git and Container Security Rules
 
 ### `.gitignore` Enforcement
-`unpeek init` automatically appends `.unpeek-maps/` to `.gitignore`. Ensure the rule exists:
+`unpeek init` appends `.unpeek-maps/` to `.gitignore`:
 ```gitignore
 # unpeek private source map vault
 .unpeek-maps/
 ```
 
-### Docker / Container Protection (`.dockerignore` Best Practice)
-In containerized deployments, commands like `COPY . .` in a Dockerfile will copy the local `.unpeek-maps/` directory into the Docker image layer unless explicitly ignored. This can inadvertently expose private source maps inside public or shared container images.
+### Docker and Container Protection (`.dockerignore`)
+In containerized deployments, `COPY . .` in a Dockerfile copies `.unpeek-maps/` into the image unless `.dockerignore` excludes it.
 
-#### unpeek Advisory Warning
-During execution, `unpeek protect` inspects `.dockerignore` in your project root. If `.dockerignore` does not exist or omits `.unpeek-maps/`, unpeek issues an advisory:
+During execution, `unpeek protect` inspects `.dockerignore` in your project root and monorepo ancestors. If `.dockerignore` does not exist or omits `.unpeek-maps/`, unpeek prints an advisory:
 
 ```text
 [unpeek:advisory] .dockerignore is missing .unpeek-maps/. Private maps may leak into Docker image during 'COPY . .'.
 ```
 
-#### Recommended `.dockerignore`
-Ensure `.dockerignore` includes `.unpeek-maps/` alongside standard build caches:
+Add `.unpeek-maps/` to `.dockerignore`:
 
 ```dockerignore
 # unpeek private source map vault
@@ -105,7 +99,7 @@ npm-debug.log*
 ```
 
 #### Multi-Stage Dockerfile Pattern
-In multi-stage Docker builds, only copy public distribution assets to the runtime stage:
+Copy only public distribution assets to the final runtime stage:
 
 ```dockerfile
 # Stage 1: Build & Protect
@@ -133,24 +127,22 @@ CMD ["node", "server.js"]
 ```
 
 ### Verification Command
-Run `unpeek check` in your CI pipeline before deploying to verify zero source map exposure, clean `sourceMappingURL` stripping, `.gitignore`/`.dockerignore` coverage, and Gzip budget compliance (`--require-zero-eval` preserves pre-protection `.unpeek-maps/manifest.json` baseline calls, `node_modules/` sourcemap-attributed vendor calls, and ES5 `Function("return this")` polyfills as warnings while failing on unattributed or newly added `eval`/`new Function` calls):
+Run `unpeek check` in CI before deploying to verify zero source map exposure, clean `sourceMappingURL` stripping, `.gitignore`/`.dockerignore` coverage, `debugId` parity, and Gzip budget compliance (`--require-zero-eval` or `--strict-csp` keeps `.unpeek-maps/manifest.json` pre-protection baseline calls, `node_modules/` sourcemap-attributed vendor calls, and ES5 `Function("return this")` polyfills as warnings while failing on unattributed or newly added `eval()`/`new Function()` calls):
 ```bash
 npx unpeek check --max-gzip-delta 15 --require-zero-eval
 ```
 
-To resolve a production stack trace locally using the vaulted maps:
+To resolve a production stack trace locally from the vaulted maps:
 ```bash
 npx unpeek symbolicate --maps-dir .unpeek-maps --file error.log
 ```
 
----
-
 ## 4. Alternative: Complete Source Map Deletion (`--no-maps`)
 
-If your project does not use Sentry, Datadog, or Bugsnag and you want to discard source maps entirely:
+If your project does not upload source maps to an error tracker and you want to discard `.map` files:
 
 ```bash
 npx unpeek protect --no-maps
 ```
 
-With `--no-maps`, unpeek permanently deletes all `.map` files and strips public map comments without creating `.unpeek-maps/`.
+With `--no-maps`, unpeek deletes `.map` files in `outDir` and strips public `sourceMappingURL` comments without writing to `.unpeek-maps/`.

@@ -1,13 +1,11 @@
-# Programmatic API & TypeScript Reference
+# Programmatic API and TypeScript Reference
 
-In addition to the CLI, unpeek exports high-level node automation functions, configuration utilities, AST transformations, and bundler plugins.
-
----
+unpeek exports Node automation functions, configuration helpers, AST transforms, and bundler plugins alongside the CLI.
 
 ## 1. High-Level Project Functions
 
 ### `protectProject(options?: ProtectOptions): Promise<ProtectSummary>`
-Protects a compiled client build in place by discovering chunks, relocating source maps, and applying polymorphic AST transformations.
+Protects a compiled client build in place by discovering chunks, relocating source maps, and running AST transformations.
 
 ```ts
 import { protectProject } from 'unpeek';
@@ -17,6 +15,7 @@ const summary = await protectProject({
   outDir: 'dist/assets',
   seed: 0x9e3779b9,
   deterrentMode: 'passive',
+  detectHeadless: false,
   minStringLength: 4,
   keepPrivateMaps: true,
   privateMapsDir: '.unpeek-maps',
@@ -28,7 +27,7 @@ console.log(`Protected ${summary.processedFiles} files in ${summary.elapsedMs}ms
 ```
 
 ### `initProject(cwd?: string, options?: InitOptions | boolean): InitResult`
-Configures `package.json` postbuild scripts and updates `.gitignore`.
+Configures `package.json` `postbuild` scripts (or `next.config.*` with `withUnpeek` on Next.js >= 16.2) and updates `.gitignore`. Passing a boolean as the second argument is deprecated; pass `{ dryRun: boolean }`.
 
 ```ts
 import { initProject } from 'unpeek';
@@ -38,29 +37,39 @@ console.log(result.message);
 ```
 
 ### `checkProject(options?: CheckOptions): Promise<CheckResult>`
-Read-only CI gate that checks for leaked `.map` files, `sourceMappingURL` comments, missing ignore entries, Gzip budget, `eval()`/`new Function()` usage, `debugId` integrity, and residual `'plaintext-secret'` literals/regexes via Acorn AST (reporting `'warning'` by default, or `'error'` when `failOnPlaintextSecrets: true`).
+Read-only CI gate that checks for leaked `.map` files, `sourceMappingURL` comments, missing ignore entries, Gzip budget overruns, `eval()` or `new Function()` usage, `debugId` integrity, and residual `'plaintext-secret'` literals or regexes via Acorn AST (reporting `'warning'` by default, or `'error'` when `failOnPlaintextSecrets: true`). Setting `strictCsp: true` enables `requireZeroEval`.
 
-### `symbolicateStackTrace(options: SymbolicateOptions): SymbolicateResult`
-Resolves a minified stack trace locally using source maps stored in `.unpeek-maps/`.
+### `symbolicateStackTrace(options: SymbolicateOptions): Promise<SymbolicateResult>`
+Resolves a minified stack trace asynchronously using local source maps stored in `.unpeek-maps/`.
+
+```ts
+import { symbolicateStackTrace } from 'unpeek';
+
+const resolved = await symbolicateStackTrace({
+  stackTrace: errorLogText,
+  mapsDir: '.unpeek-maps',
+  cwd: process.cwd(),
+});
+
+console.log(resolved.stackTrace);
+```
 
 ### `isUnpeekError(err: unknown): err is UnpeekError`
 Cross-realm type guard for `UnpeekError` instances.
 
----
-
 ## 2. Configuration Functions
 
 ### `defineConfig<const T extends UnpeekConfig>(config: T): T`
-Type helper providing `const` literal inference, IDE auto-completion, and static verification for `unpeek.config.js`, `unpeek.config.mjs`, or `unpeek.config.cjs`. Re-exported from `unpeek` and `unpeek/config`.
+Type helper providing `const` literal inference and IDE auto-completion for `unpeek.config.js`, `unpeek.config.mjs`, or `unpeek.config.cjs`. Exported from `unpeek` and `unpeek/config`.
 
 ### `PRESETS: Record<UnpeekProfile, UnpeekConfig>`
 Built-in protection profiles (`'minimal'`, `'recommended'`, `'strict'`).
 
 ### `loadUnpeekConfig(cwd?: string, explicitConfig?: UnpeekConfig): Promise<UnpeekConfig>`
-Asynchronously locates, parses, normalizes regexes, and merges project configuration with `PRESETS` and optional explicit overrides. Throws `UnpeekError` (`ERR_CONFIG_INVALID` or `ERR_CONFIG_LOAD`) on malformed or non-object config files.
+Locates, parses, normalizes regex inputs, and merges project configuration (`unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.cjs`, or `unpeek.config.json`; `.ts` config files are not loaded) with `PRESETS` and optional explicit overrides. Throws `UnpeekError` (`ERR_CONFIG_INVALID` or `ERR_CONFIG_LOAD`) on malformed or non-object config files.
 
 ```ts
-import { PRESETS, defineConfig, loadUnpeekConfig } from 'unpeek';
+import { PRESETS, loadUnpeekConfig } from 'unpeek';
 
 const resolvedConfig = await loadUnpeekConfig(process.cwd(), {
   ...PRESETS.recommended,
@@ -68,8 +77,6 @@ const resolvedConfig = await loadUnpeekConfig(process.cwd(), {
   vault: { minStringLength: 6, fragmented: true, fragmentCount: 4 },
 });
 ```
-
----
 
 ## 3. Low-Level AST Transformation Functions
 
@@ -84,6 +91,8 @@ const result = transformJavaScript(sourceCode, {
   minStringLength: 4,
   injectRuntimeShield: true,
   deterrentMode: 'gradual',
+  detectHeadless: false,
+  profile: 'recommended',
   aggressive: false,
 });
 
@@ -92,30 +101,30 @@ console.log(`Encrypted strings: ${result.encryptedStringsCount}`);
 console.log(`Hot paths skipped: ${result.hotPathReport.hotFunctionsSkipped.length}`);
 ```
 
----
-
-## 4. TypeScript Interfaces & Configuration Types
+## 4. TypeScript Interfaces and Configuration Types
 
 ### `UnpeekConfig`
-The top-level configuration schema accepted in `unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.json`, or passed programmatically.
+The top-level configuration schema accepted in `unpeek.config.js`, `unpeek.config.mjs`, `unpeek.config.cjs`, `unpeek.config.json`, or passed programmatically. Note that `UnpeekTier` and `CriticalConfig` are exported from `unpeek/config` (they are not re-exported from the root `unpeek` barrel).
 
 ```ts
-export type ConfigFramework = 'nextjs' | 'vite' | 'webpack' | 'vanilla';
+export type UnpeekFramework = 'nextjs' | 'vite' | 'webpack' | 'vanilla';
 export type ConfigTarget = 'browser' | 'worker' | 'universal';
-export type UnpeekTier = 'Tier 1' | 'Tier 2' | 'Tier 3';
+export type UnpeekTier = 'Tier 1' | 'Tier 2' | 'Tier 3'; // exported from 'unpeek/config'
+export type PatternInput = RegExp | string;
+export type UnpeekProfile = 'minimal' | 'recommended' | 'strict';
+export type DeterrentMode = 'gradual' | 'passive';
 
-export interface CriticalConfig {
+export interface CriticalConfig { // exported from 'unpeek/config'
   include?: PatternInput[];
   annotation?: string;
   maxFunctionsPerChunk?: number;
 }
 
 export interface UnpeekConfig {
-  framework?: ConfigFramework;
+  framework?: UnpeekFramework;
   target?: ConfigTarget;
   profile?: UnpeekProfile;
   tier?: UnpeekTier;
-  /** Deterministic 32-bit polymorphic seed (must be a finite number) */
   seed?: number;
   coldFlow?: boolean;
   outDir?: string;
@@ -137,7 +146,7 @@ export interface UnpeekConfig {
 ### Configuration Option Blocks
 
 #### `FilterConfig`
-Glob patterns evaluated against bundle relative paths in both CLI `scanClientBundles` and bundler `unplugin` (`isExcludedClientAsset`):
+Glob patterns evaluated against bundle relative paths in both CLI `scanClientBundles` and `unplugin` (`isExcludedClientAsset`):
 ```ts
 export interface FilterConfig {
   include?: string[];
@@ -146,26 +155,26 @@ export interface FilterConfig {
 ```
 
 #### `HotPathConfig`
-Heuristics to identify and exempt performance-critical execution paths (0% tax):
+Heuristics that identify and exempt performance-critical execution paths (0% tax):
 ```ts
 export interface HotPathConfig {
   customAnimationCalls?: string[]; // e.g. ['requestAnimationFrame', 'animate']
   importSources?: Record<string, string[]>;
-  hookPattern?: RegExp;
+  hookPattern?: PatternInput;
   customHooks?: string[];          // e.g. ['useFrame', 'useScroll']
   arrayHofMethods?: string[];      // e.g. ['map', 'filter', 'reduce']
-  eventHandlerRegex?: RegExp;
+  eventHandlerRegex?: PatternInput;
   maxPipelineCallers?: number;     // max depth for caller propagation (default: 2)
   hocWrappers?: string[];
   excludeComponents?: string[];
 }
 ```
 
-#### `VaultConfig` & `SemanticAnchorsConfig`
+#### `VaultConfig` and `SemanticAnchorsConfig`
 Controls O(1) string vault encryption and CSS/SVG token filtering:
 ```ts
 export interface SemanticAnchorsConfig {
-  patterns?: RegExp[];
+  patterns?: PatternInput[];
   excludeUiClasses?: boolean;      // default: true
 }
 
@@ -212,7 +221,7 @@ export interface SourcemapsConfig {
 }
 ```
 
-#### `NextConfigOptions` & `ViteConfigOptions`
+#### `NextConfigOptions` and `ViteConfigOptions`
 Framework-specific output directory overrides:
 ```ts
 export interface NextConfigOptions {
@@ -225,53 +234,72 @@ export interface ViteConfigOptions {
 }
 ```
 
----
+## 5. Execution Interfaces and Results
 
-## 5. Execution Interfaces & Results
+### `BaseProtectionOptions` and `UnpeekPluginOptions`
+Shared protection options inherited by `ProtectOptions`, `TransformOptions`, and `UnpeekPluginOptions`:
+```ts
+export interface BaseProtectionOptions {
+  /** Polymorphic deterministic seed (defaults to random per build) */
+  seed?: number;
+  /** Minimum string length to encrypt in the O(1) kConst string vault (default: 4) */
+  minStringLength?: number;
+  /** Inject runtime integrity and DevTools shield into entry chunks (protectProject default: true for 'recommended'/'strict', false for 'minimal') */
+  injectRuntimeShield?: boolean;
+  /** Runtime anti-tamper deterrent mode (default: 'passive') */
+  deterrentMode?: DeterrentMode;
+  /** Treat navigator.webdriver / HeadlessChrome as tamper (default: false) */
+  detectHeadless?: boolean;
+  /** Enable Tier 3 aggressive protection (Bytecode Micro-VM v2, WASM KDF, Call-Site Salted Vault) */
+  aggressive?: boolean;
+  /** Protection preset profile */
+  profile?: UnpeekProfile;
+  /** Explicit protection tier override */
+  tier?: UnpeekTier;
+  /** Tier 3 enclave targeting configuration (@unpeek-critical / include patterns) */
+  critical?: CriticalConfig;
+  /** Optional Unpeek configuration */
+  config?: UnpeekConfig;
+}
+
+export interface UnpeekPluginOptions extends BaseProtectionOptions {
+  /** Explicit Unpeek configuration object */
+  config?: UnpeekConfig;
+}
+```
 
 ### `ProtectOptions`
+Extends `BaseProtectionOptions`:
 ```ts
-export interface ProtectOptions {
+export interface ProtectOptions extends BaseProtectionOptions {
   /** Target project root directory (defaults to process.cwd()) */
   cwd?: string;
   /** Explicit client output directory override */
   outDir?: string;
-  /** Polymorphic deterministic seed (defaults to random per build) */
-  seed?: number;
   /** Move .map files to .unpeek-maps/ instead of permanently deleting (default: true) */
   keepPrivateMaps?: boolean;
   /** Private directory to store extracted source maps (default: '.unpeek-maps') */
   privateMapsDir?: string;
-  /** Runtime anti-tamper deterrent mode (default: 'passive') */
-  deterrentMode?: DeterrentMode; // 'gradual' | 'passive'
-  /** Inject runtime integrity and DevTools shield into entry chunks (default: true) */
-  injectRuntimeShield?: boolean;
-  /** Minimum string length to encrypt in the O(1) kConst string vault (default: 4) */
-  minStringLength?: number;
-  /** Enable Tier 3 strict protection (Micro-VM v2, singleton WASM KDF, 64-bit Salted Vault) */
-  aggressive?: boolean;
-  /** Protection preset profile */
-  profile?: UnpeekProfile;
-  /** Explicit protection tier override ('Tier 1' | 'Tier 2' | 'Tier 3') */
-  tier?: UnpeekTier;
-  /** Tier 3 critical enclave targeting (@unpeek-critical / include patterns) */
-  critical?: CriticalConfig;
   /** Compute summary and Gzip delta in memory without writing files */
   dryRun?: boolean;
   /** Fail with ERR_BUDGET_EXCEEDED if gzipDeltaPercent exceeds this percentage */
   maxGzipDelta?: number;
   /** Scrub local filesystem paths and residual dev metadata (CWE-540) */
   scrubPaths?: boolean;
-  /** Optional Unpeek configuration */
-  config?: UnpeekConfig;
 }
 ```
+In `protectProject()`, `injectRuntimeShield` defaults to `true` when `effectiveProfile` is `'recommended'` or `'strict'`, and `false` when `effectiveProfile` is `'minimal'`.
 
-### `TransformOptions` & `TransformResult`
+### `TransformOptions`, `HotPathReport`, and `TransformResult`
+`TransformOptions` extends `BaseProtectionOptions` (inheriting `seed`, `minStringLength`, `injectRuntimeShield`, `deterrentMode`, `detectHeadless`, `aggressive`, `profile`, `tier`, `critical`, `config`):
 ```ts
-export interface TransformOptions {
-  seed?: number;
-  minStringLength?: number;
+export interface HotPathReport {
+  totalFunctions: number;
+  hotFunctionsSkipped: string[];
+  coldFunctionsProtected: string[];
+}
+
+export interface TransformOptions extends BaseProtectionOptions {
   filename?: string;
   /** Project root directory stripped by the CWE-540 path scrubber */
   rootDir?: string;
@@ -279,18 +307,10 @@ export interface TransformOptions {
   critical?: CriticalConfig;
   /** Generate an M2 Source Map v3 alongside the transformed output */
   map?: boolean;
-  injectRuntimeShield?: boolean;
-  deterrentMode?: DeterrentMode;
-  /** Enable Tier 3 aggressive protection (Micro-VM v2 + singleton WASM KDF) */
-  aggressive?: boolean;
-  /** Explicit protection tier override */
-  tier?: UnpeekTier;
   /** Throw UnpeekError on JavaScript parse failures instead of returning input unchanged */
   strict?: boolean;
   /** Scrub local filesystem paths and residual dev metadata (CWE-540) */
   scrubPaths?: boolean;
-  /** Optional Unpeek configuration */
-  config?: UnpeekConfig;
 }
 
 export type TransformSkippedReason = 'empty' | 'already-protected' | 'parse-error';
@@ -307,11 +327,13 @@ export interface TransformResult {
 }
 ```
 
-### `ProtectSummary` & `UnpeekDiagnostic`
+### `ProtectSummary` and `UnpeekDiagnostic`
 ```ts
+export type UnpeekDiagnosticSeverity = 'info' | 'warning';
+
 export interface UnpeekDiagnostic {
   code: 'DOCKERIGNORE_MISSING' | 'PARSE_FALLBACK' | 'ALREADY_PROTECTED' | 'EMPTY_INPUT';
-  severity: 'info' | 'warning';
+  severity: UnpeekDiagnosticSeverity;
   message: string;
   file?: string;
 }
@@ -345,8 +367,12 @@ export interface ProtectSummary {
 }
 ```
 
-### `InitResult`
+### `InitOptions` and `InitResult`
 ```ts
+export interface InitOptions {
+  dryRun?: boolean;
+}
+
 export interface InitResult {
   updatedPackageJson: boolean;
   updatedGitignore: boolean;
@@ -357,7 +383,7 @@ export interface InitResult {
 }
 ```
 
-### `CheckOptions`, `CheckViolation` & `CheckResult`
+### `CheckOptions`, `CheckViolation`, and `CheckResult`
 ```ts
 export interface CheckOptions {
   cwd?: string;
@@ -393,8 +419,35 @@ export interface CheckResult {
 }
 ```
 
-### `UnpeekError` & `UnpeekErrorCode`
-Structured error class exported from `unpeek` for deterministic error handling across config loading, CLI validation, AST parsing, budget checks, and Next.js adapter chaining:
+### `SymbolicateOptions`, `SymbolicateFrame`, and `SymbolicateResult`
+```ts
+export interface SymbolicateOptions {
+  stackTrace: string;
+  mapsDir?: string;
+  cwd?: string;
+}
+
+export interface SymbolicateFrame {
+  raw: string;
+  file?: string;
+  line?: number;
+  column?: number;
+  originalSource?: string;
+  originalLine?: number;
+  originalColumn?: number;
+  originalName?: string;
+  resolved: boolean;
+}
+
+export interface SymbolicateResult {
+  stackTrace: string;
+  frames: SymbolicateFrame[];
+  warnings: string[];
+}
+```
+
+### `UnpeekError` and `UnpeekErrorCode`
+Structured error class exported from `unpeek` for config loading, CLI validation, AST parsing, budget checks, and Next.js adapter chaining:
 ```ts
 export type UnpeekErrorCode =
   | 'ERR_CONFIG_INVALID'
