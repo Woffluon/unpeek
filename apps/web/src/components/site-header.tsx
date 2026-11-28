@@ -51,7 +51,7 @@ export function SiteHeader({ locale, version, nav }: SiteHeaderProps) {
             <summary className="flex h-8 cursor-pointer list-none items-center rounded-[4px] border border-rule px-2.5 font-mono text-[11px] text-ink-2 [&::-webkit-details-marker]:hidden">
               {locale === "tr" ? "menü" : "menu"}
             </summary>
-            <div className="absolute right-0 top-10 flex w-44 flex-col gap-1 border border-rule bg-paper p-2 shadow-[0_8px_24px_rgba(17,17,17,0.08)]">
+            <div className="absolute right-0 top-10 flex w-44 flex-col gap-1 border border-rule bg-paper p-2 shadow-[0_8px_24px_rgba(11,16,23,0.08)]">
               <Link href={`${homeHref}#parser`} className="px-2 py-2 text-[13px] text-ink-2">
                 {nav.parser}
               </Link>

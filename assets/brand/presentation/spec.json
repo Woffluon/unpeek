@@ -1,0 +1,53 @@
+{
+  "brand": "unpeek",
+  "tagline": "Nothing to peek at. Nothing to slow down.",
+  "brief": "Zero-config, call-graph-aware client-side JavaScript protection and anti-reverse-engineering toolkit for Next.js, Vite, Webpack, Rollup, and vanilla JS. Hot-path functions stay untouched to hold frame budgets under 2% CPU overhead while cold logic and secrets move into O(1) vaults and Micro-VM protection.",
+  "adjectives": [
+    "surgical",
+    "deterministic",
+    "fast",
+    "protective"
+  ],
+  "criteria": "Distinct from generic blue developer-tool marks, legible at 16 px in browser tabs and terminals, works in one colour, and signals the separation between hot execution paths and sealed cold code.",
+  "industry": "software",
+  "mockups": [
+    "readme",
+    "terminal",
+    "app-icon",
+    "website",
+    "favicon-tab",
+    "social"
+  ],
+  "nav": [
+    "Parser",
+    "Lab",
+    "Specs",
+    "Docs"
+  ],
+  "brand_color": "#06748C",
+  "tile_color": "#0B1017",
+  "greyscale": false,
+  "final": true,
+  "round": 2,
+  "designer": "unpeek Brand Identity",
+  "concepts": [
+    {
+      "name": "un Ambigram",
+      "symbol": "../masters/unpeek-symbol.svg",
+      "lockup": "../masters/unpeek-horizontal.svg",
+      "stacked": "../masters/unpeek-stacked.svg",
+      "avatar": "../masters/unpeek-symbol-small.svg",
+      "symbol_on_tile": "../masters/unpeek-symbol-dark.svg",
+      "symbol_on_dark": "../masters/unpeek-symbol-dark.svg",
+      "lockup_on_dark": "../masters/unpeek-horizontal-dark.svg",
+      "idea": "A 180-degree rotationally symmetric 'u' and 'n' monogram pairing Obsidian Slate and Arctic Cyan to mark the split between sealed cold code and untouched hot paths.",
+      "rationale": [
+        "Rotational symmetry links the prefix 'un' directly to the brand name without literal shields or padlocks.",
+        "The 45-degree outer chamfers establish a shared geometric rule across the mark and lockups.",
+        "Dedicated 16 px small-size cut widens the central channel to 36 units so 'u' and 'n' never bleed together in favicons.",
+        "Irradiation-thinned dark variants prevent stroke bloom on Obsidian Slate (#0B1017) terminal and IDE surfaces."
+      ]
+    }
+  ],
+  "recommendation": "Final approved direction: un Ambigram pairs Obsidian Slate (#0B1017) with Arctic Cyan (#06748C) on light surfaces and Frost (#EAF0F6) with Ice Cyan (#2AC4DA) on dark surfaces, meeting WCAG AA/AAA contrast across documentation, CLI, and web interfaces."
+}

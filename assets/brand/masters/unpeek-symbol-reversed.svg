@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">unpeek symbol (reversed)</title>
+  <path fill="#FFFFFF" d="M 32 30 L 43 30 L 43 149 A 22 24 0 0 0 65 173 A 22 24 0 0 0 87 149 L 87 30 L 114 30 L 114 198 L 65 198 A 49 49 0 0 1 16 149 L 16 46 Z"/>
+  <path fill="#FFFFFF" d="M 224 226 L 213 226 L 213 107 A 22 24 0 0 0 191 83 A 22 24 0 0 0 169 107 L 169 226 L 142 226 L 142 58 L 191 58 A 49 49 0 0 1 240 107 L 240 210 Z"/>
+</svg>

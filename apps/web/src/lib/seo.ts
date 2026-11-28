@@ -5,7 +5,7 @@ export const SITE_URL = "https://woffluon.github.io/unpeek";
 export const OG_IMAGE_URL = `${SITE_URL}/opengraph-image.png`;
 export const GITHUB_URL = "https://github.com/Woffluon/unpeek";
 export const NPM_URL = "https://www.npmjs.com/package/unpeek";
-export const LAST_MODIFIED_ISO = "2026-11-12";
+export const LAST_MODIFIED_ISO = "2026-11-29";
 
 export function normalizeRoute(route: string): string {
   if (!route || route === "/") return "/";

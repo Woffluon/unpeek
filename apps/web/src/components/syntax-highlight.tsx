@@ -103,23 +103,23 @@ export function tokenClass(type: TokenType): string {
   switch (type) {
     case "keyword":
     case "command":
-      return "text-signal font-medium";
+      return "text-[#2AC4DA] font-medium";
     case "flag":
-      return "text-orange-400";
+      return "text-[#7DD3FC]";
     case "string":
-      return "text-[#d6cebe]";
+      return "text-[#CBD5E1]";
     case "comment":
       return "text-carbon-text/45 italic";
     case "boolean":
-      return "text-orange-400";
+      return "text-[#7DD3FC]";
     case "builtin-type":
       return "text-carbon-text/70";
     case "number":
-      return "text-orange-300";
+      return "text-[#67E8F9]";
     case "function":
-      return "text-[#faf7f0] font-medium";
+      return "text-[#F8FAFC] font-medium";
     case "variable":
-      return "text-sky-300";
+      return "text-cyan-200";
     case "operator":
       return "text-carbon-text/50";
     case "punct":

@@ -9,17 +9,17 @@ import { HighlightedCode } from "@/components/syntax-highlight";
 import { CopyButton, HeroCopyCommand } from "@/components/copy-button";
 import { JsonLd, homeJsonLd } from "@/components/json-ld";
 
-// Bars share one scale per row: the signal bar is the measured unpeek figure
+// Bars share one scale per row: the signal bar is the unpeek budget figure
 // drawn against the legacy upper bound, so its width is the real ratio.
-const COMPARE_SHARE = [(2 / 850) * 100, (14 / 340) * 100];
+const COMPARE_SHARE = [(2 / 850) * 100, (15 / 340) * 100];
 
 const SPEC_SOURCE_HREFS: Record<string, string> = {
   "benchmarks/overhead.bench.ts": `${GITHUB_URL}/blob/main/packages/unpeek/benchmarks/overhead.bench.ts`,
-  "src/cli/protect.ts": `${GITHUB_URL}/blob/main/packages/unpeek/src/cli/protect.ts`,
+  "src/core/protect.ts": `${GITHUB_URL}/blob/main/packages/unpeek/src/core/protect.ts`,
   "src/ast": `${GITHUB_URL}/tree/main/packages/unpeek/src/ast`,
   "src/ast/string-vault.ts": `${GITHUB_URL}/blob/main/packages/unpeek/src/ast/string-vault.ts`,
   "src/runtime & wasm-vault.ts": `${GITHUB_URL}/tree/main/packages/unpeek/src/runtime`,
-  "src/bundler/detector.ts": `${GITHUB_URL}/blob/main/packages/unpeek/src/bundler/detector.ts`,
+  "src/core/detector.ts": `${GITHUB_URL}/blob/main/packages/unpeek/src/core/detector.ts`,
 };
 
 export function HomePageView({ locale }: { locale: Locale }) {

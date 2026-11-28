@@ -202,7 +202,7 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
                     line.tone === "dim"
                       ? "block text-carbon-text/55"
                       : line.tone === "hot"
-                        ? "block border-l-2 border-signal bg-signal/10 pl-3 text-carbon-text"
+                        ? "block border-l-2 border-[#2AC4DA] bg-[#2AC4DA]/10 pl-3 text-carbon-text"
                         : line.tone === "cold"
                           ? "block border-l-2 border-carbon-text/45 pl-3 text-carbon-text/90"
                           : "block"
@@ -256,7 +256,7 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
                 step={1}
                 value={load}
                 onChange={(event) => setLoad(Number(event.target.value))}
-                className="h-1 w-20 accent-[#111111]"
+                className="h-1 w-20 accent-[#0B1017]"
                 aria-label={lab.particleLoad}
               />
               <span className="tnum w-4 text-right">{load}</span>
@@ -294,7 +294,7 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
                   y1={from.y}
                   x2={x2}
                   y2={to.y}
-                  stroke={isHot ? "#FF3300" : "#111111"}
+                  stroke={isHot ? "#06748C" : "#0B1017"}
                   strokeOpacity={muted ? 0.25 : 0.45}
                   strokeWidth="1.2"
                   pathLength={1}
@@ -343,9 +343,9 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
                     width={NODE_W}
                     height={NODE_H}
                     rx="4"
-                    fill={hot && active ? "#FF3300" : "#111111"}
+                    fill={hot && active ? "#06748C" : "#0B1017"}
                     fillOpacity={hot && !active ? 0.12 : 0.92}
-                    stroke={isSelected ? "#FF3300" : hot ? "#FF3300" : "#111111"}
+                    stroke={isSelected ? "#06748C" : hot ? "#06748C" : "#0B1017"}
                     strokeWidth={isSelected ? 2 : 1}
                     strokeOpacity={isSelected ? 1 : 0.5}
                   />
@@ -355,7 +355,7 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
                     textAnchor="middle"
                     fontSize="11"
                     fontFamily="var(--font-ioskeley), monospace"
-                    fill={hot && active ? "#F2F0E9" : hot && !active ? "#5C594F" : "#EDEAE1"}
+                    fill={hot && active ? "#F4F6F9" : hot && !active ? "#475569" : "#EAF0F6"}
                   >
                     {node.label}
                   </text>
@@ -366,7 +366,7 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
                       textAnchor="middle"
                       fontSize="8.5"
                       fontFamily="var(--font-ioskeley), monospace"
-                      fill={active ? "#FF3300" : "#6E6A5E"}
+                      fill={active ? "#06748C" : "#536175"}
                       letterSpacing="0.06em"
                     >
                       {active ? lab.legendHot.toUpperCase() : lab.legendCold.toUpperCase()}
@@ -376,8 +376,8 @@ export function CallGraphLab({ lab, hotLabel, coldLabel }: CallGraphLabProps) {
               );
             })}
 
-            <circle ref={dotRef} cx="60" cy="286" r="3" fill="#FF3300" opacity={ready ? 1 : 0} />
-            <line x1="60" y1="286" x2="260" y2="286" stroke="#D5D0C2" strokeWidth="1" />
+            <circle ref={dotRef} cx="60" cy="286" r="3" fill="#06748C" opacity={ready ? 1 : 0} />
+            <line x1="60" y1="286" x2="260" y2="286" stroke="#CFD7E2" strokeWidth="1" />
           </svg>
 
           <div className="mt-3 grid min-h-[104px] grid-cols-1 gap-3 border-t border-rule pt-3 sm:grid-cols-[160px_1fr]">

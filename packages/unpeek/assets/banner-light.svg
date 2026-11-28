@@ -1,22 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 200" width="100%" height="auto" fill="none">
-  <!-- Minimalist Paper Canvas (Matches Website Light Theme) -->
-  <rect width="960" height="200" rx="6" fill="#F2F0E9" />
-  <rect x="0.5" y="0.5" width="959" height="199" rx="5.5" stroke="#D5D0C2" />
-
-  <!-- Signal Orange Top Line -->
-  <rect x="0" y="0" width="960" height="2" fill="#FF3300" />
-
-  <!-- Iconic Brand Mark (Sealed block with open hot-path cut) -->
-  <g transform="translate(458, 30) scale(1.833)">
-    <path d="M2 2h15l5 5v15H2V2Z" fill="#111111" />
-    <rect x="0" y="10.5" width="24" height="3" fill="#FF3300" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 200" width="960" height="200" role="img" aria-labelledby="title">
+  <title id="title">unpeek — Call-graph aware JavaScript protection</title>
+  <rect width="960" height="200" rx="8" fill="#F4F6F9"/>
+  <rect x="0.5" y="0.5" width="959" height="199" rx="7.5" fill="none" stroke="#CFD7E2"/>
+  <rect x="0" y="0" width="960" height="3" fill="#06748C"/>
+  <g transform="translate(296.08 27.68) scale(0.44)">
+    <g transform="translate(28 41) scale(0.68)">
+      <path fill="#0B1017" d="M 32 30 L 46 30 L 46 148 A 20 22 0 0 0 66 170 A 20 22 0 0 0 86 148 L 86 30 L 116 30 L 116 198 L 66 198 A 50 50 0 0 1 16 148 L 16 46 Z"/>
+      <path fill="#06748C" d="M 224 226 L 210 226 L 210 108 A 20 22 0 0 0 190 86 A 20 22 0 0 0 170 108 L 170 226 L 140 226 L 140 58 L 190 58 A 50 50 0 0 1 240 108 L 240 210 Z"/>
+    </g>
+    <path fill="#0B1017" fill-rule="evenodd" d="M 238 76 H 257 V 142 A 20 21 0 0 0 277 163 A 20 21 0 0 0 297 142 V 76 H 316 V 180 H 277 A 39 38 0 0 1 238 142 Z"/>
+    <path fill="#0B1017" fill-rule="evenodd" d="M 336 76 H 375 A 39 38 0 0 1 414 114 V 180 H 395 V 114 A 20 21 0 0 0 375 93 A 20 21 0 0 0 355 114 V 180 H 336 Z"/>
+    <path fill="#0B1017" fill-rule="evenodd" d="M 435 74 H 474 A 39 54 0 0 1 513 128 A 39 54 0 0 1 474 182 H 454 V 218 H 435 Z M 454 91 H 474 A 20 37 0 0 1 494 128 A 20 37 0 0 1 474 165 H 454 Z"/>
+    <path fill="#0B1017" fill-rule="evenodd" d="M 609 132 H 550.12 A 20 37 0 0 0 588.27 143.05 L 605.63 149.96 A 39 54 0 1 1 609 128 V 132 Z M 550.90 117 H 589.10 A 20 37 0 0 0 550.90 117 Z"/>
+    <path fill="#0B1017" fill-rule="evenodd" d="M 705 132 H 646.12 A 20 37 0 0 0 684.27 143.05 L 701.63 149.96 A 39 54 0 1 1 705 128 V 132 Z M 646.90 117 H 685.10 A 20 37 0 0 0 646.90 117 Z"/>
+    <path fill="#0B1017" fill-rule="evenodd" d="M 723 38 H 742 V 114 L 772 76 H 795 L 764 115 L 797 180 H 774 L 750 131 L 742 141 V 180 H 723 Z"/>
   </g>
-
-  <!-- Wordmark -->
-  <text x="480" y="122" text-anchor="middle" fill="#111111" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.035em">unpeek</text>
-
-  <!-- Tagline -->
-  <text x="480" y="154" text-anchor="middle" fill="#5C594F" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" letter-spacing="-0.01em">
-    Nothing to peek at. <tspan fill="#111111">Nothing to slow down.</tspan>
-  </text>
+  <text x="480" y="158" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" letter-spacing="-0.01em">Nothing to peek at. <tspan fill="#0B1017" font-weight="500">Nothing to slow down.</tspan></text>
 </svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 608 256" width="608" height="256" role="img" aria-labelledby="title">
+  <title id="title">unpeek wordmark</title>
+  <path fill="#0B1017" fill-rule="evenodd" d="M 24 76 H 43 V 142 A 20 21 0 0 0 63 163 A 20 21 0 0 0 83 142 V 76 H 102 V 180 H 63 A 39 38 0 0 1 24 142 Z"/>
+  <path fill="#0B1017" fill-rule="evenodd" d="M 122 76 H 161 A 39 38 0 0 1 200 114 V 180 H 181 V 114 A 20 21 0 0 0 161 93 A 20 21 0 0 0 141 114 V 180 H 122 Z"/>
+  <path fill="#0B1017" fill-rule="evenodd" d="M 221 74 H 260 A 39 54 0 0 1 299 128 A 39 54 0 0 1 260 182 H 240 V 218 H 221 Z M 240 91 H 260 A 20 37 0 0 1 280 128 A 20 37 0 0 1 260 165 H 240 Z"/>
+  <path fill="#0B1017" fill-rule="evenodd" d="M 395 132 H 336.12 A 20 37 0 0 0 374.27 143.05 L 391.63 149.96 A 39 54 0 1 1 395 128 V 132 Z M 336.90 117 H 375.10 A 20 37 0 0 0 336.90 117 Z"/>
+  <path fill="#0B1017" fill-rule="evenodd" d="M 491 132 H 432.12 A 20 37 0 0 0 470.27 143.05 L 487.63 149.96 A 39 54 0 1 1 491 128 V 132 Z M 432.90 117 H 471.10 A 20 37 0 0 0 432.90 117 Z"/>
+  <path fill="#0B1017" fill-rule="evenodd" d="M 509 38 H 528 V 114 L 558 76 H 581 L 550 115 L 583 180 H 560 L 536 131 L 528 141 V 180 H 509 Z"/>
+</svg>

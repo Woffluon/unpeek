@@ -1,0 +1,15 @@
+<svg fill="#000000" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 340" width="440" height="340" role="img" aria-labelledby="title"><title>unpeek stacked logo</title>
+  <title id="title">unpeek stacked logo</title>
+  <g id="symbol" transform="translate(132.96 18) scale(0.68)">
+    <path fill="#000000" d="M 32 30 L 46 30 L 46 148 A 20 22 0 0 0 66 170 A 20 22 0 0 0 86 148 L 86 30 L 116 30 L 116 198 L 66 198 A 50 50 0 0 1 16 148 L 16 46 Z"/>
+    <path fill="#000000" d="M 224 226 L 210 226 L 210 108 A 20 22 0 0 0 190 86 A 20 22 0 0 0 170 108 L 170 226 L 140 226 L 140 58 L 190 58 A 50 50 0 0 1 240 108 L 240 210 Z"/>
+  </g>
+  <g id="wordmark" transform="translate(46.7 174) scale(0.62)">
+    <path fill="#000000" fill-rule="evenodd" d="M 0 76 H 19 V 142 A 20 21 0 0 0 39 163 A 20 21 0 0 0 59 142 V 76 H 78 V 180 H 39 A 39 38 0 0 1 0 142 Z"/>
+    <path fill="#000000" fill-rule="evenodd" d="M 98 76 H 137 A 39 38 0 0 1 176 114 V 180 H 157 V 114 A 20 21 0 0 0 137 93 A 20 21 0 0 0 117 114 V 180 H 98 Z"/>
+    <path fill="#000000" fill-rule="evenodd" d="M 197 74 H 236 A 39 54 0 0 1 275 128 A 39 54 0 0 1 236 182 H 216 V 218 H 197 Z M 216 91 H 236 A 20 37 0 0 1 256 128 A 20 37 0 0 1 236 165 H 216 Z"/>
+    <path fill="#000000" fill-rule="evenodd" d="M 371 132 H 312.12 A 20 37 0 0 0 350.27 143.05 L 367.63 149.96 A 39 54 0 1 1 371 128 V 132 Z M 312.90 117 H 351.10 A 20 37 0 0 0 312.90 117 Z"/>
+    <path fill="#000000" fill-rule="evenodd" d="M 467 132 H 408.12 A 20 37 0 0 0 446.27 143.05 L 463.63 149.96 A 39 54 0 1 1 467 128 V 132 Z M 408.90 117 H 447.10 A 20 37 0 0 0 408.90 117 Z"/>
+    <path fill="#000000" fill-rule="evenodd" d="M 485 38 H 504 V 114 L 534 76 H 557 L 526 115 L 559 180 H 536 L 512 131 L 504 141 V 180 H 485 Z"/>
+  </g>
+</svg>
